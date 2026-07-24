@@ -1,0 +1,14 @@
+<div class="tab-pane fade show {% if descNavActive %}active{% endif %}"
+     id="{{ descriptionTabContent }}"
+     role="tabpanel"
+     aria-labelledby="{{ descriptionTabId }}">
+    {% sw_include '@Storefront/storefront/component/product/description.html.twig' with {
+        product: product,
+    } %}
+    {% if below and showReview %}
+        {% sw_include '@Storefront/storefront/component/review/review.html.twig' with {
+            reviews: reviewsData,
+            product: product,
+        } %}
+    {% endif %}
+</div>

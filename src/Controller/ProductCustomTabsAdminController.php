@@ -1,0 +1,177 @@
+<?php declare(strict_types=1);
+
+namespace SellermaxProductCustomTabs\Controller;
+
+use SellermaxProductCustomTabs\Service\ProductCustomTabsBuilder;
+use SellermaxProductCustomTabs\Struct\ProductCustomTabsStruct;
+use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
+use Shopware\Core\System\SystemConfig\SystemConfigService;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Route(defaults: ['_routeScope' => ['api']])]
+class ProductCustomTabsAdminController extends AbstractController
+{
+    private const CONFIG_ENABLED_JSON = 'SellermaxProductCustomTabs.config.enabledFieldNamesJson';
+
+    private const CONFIG_HIDE_EMPTY = 'SellermaxProductCustomTabs.config.hideEmptyTabs';
+
+    private const CONFIG_TAB_MEASUREMENTS = 'SellermaxProductCustomTabs.config.tabMeasurementsEnabled';
+
+    private const CONFIG_TAB_PROPERTIES = 'SellermaxProductCustomTabs.config.tabPropertiesEnabled';
+
+    private const CONFIG_REVIEWS_LAYOUT = 'SellermaxProductCustomTabs.config.reviewsLayout';
+
+    private const CONFIG_MP_ORDER = 'SellermaxProductCustomTabs.config.measurementsPropertiesOrder';
+
+    public function __construct(
+        private readonly EntityRepository $customFieldRepository,
+        private readonly SystemConfigService $systemConfig,
+        private readonly ProductCustomTabsBuilder $tabsBuilder,
+    ) {
+    }
+
+    #[Route(
+        path: '/api/_action/sellermax-product-custom-tabs/product-fields',
+        name: 'api.action.sellermax-product-custom-tabs.product-fields',
+        methods: ['GET']
+    )]
+    public function listProductFields(Context $context): JsonResponse
+    {
+        $criteria = new Criteria();
+        $criteria->addAssociation('customFieldSet.relations');
+        $criteria->addSorting(new FieldSorting('name', FieldSorting::ASCENDING));
+        $criteria->setLimit(500);
+
+        $result = $this->customFieldRepository->search($criteria, $context);
+        $enabled = $this->tabsBuilder->getEnabledFieldNames(null);
+        $enabledSet = array_fill_keys($enabled, true);
+
+        $fields = [];
+        foreach ($result->getEntities() as $field) {
+            if (!$this->tabsBuilder->isProductCustomField($field)) {
+                continue;
+            }
+            $name = $field->getName();
+            $fields[] = [
+                'name' => $name,
+                'label' => $this->tabsBuilder->resolveCustomFieldLabel($field, $context),
+                'active' => isset($enabledSet[$name]),
+            ];
+        }
+
+        return new JsonResponse([
+            'fields' => $fields,
+            'enabledFieldNames' => $enabled,
+            'hideEmptyTabs' => (bool) $this->systemConfig->get(self::CONFIG_HIDE_EMPTY, null),
+            'tabMeasurementsEnabled' => (bool) $this->systemConfig->get(self::CONFIG_TAB_MEASUREMENTS, null),
+            'tabPropertiesEnabled' => (bool) $this->systemConfig->get(self::CONFIG_TAB_PROPERTIES, null),
+            'reviewsLayout' => $this->normalizeReviewsLayout($this->systemConfig->get(self::CONFIG_REVIEWS_LAYOUT, null)),
+            'measurementsPropertiesOrder' => $this->normalizeMpOrder($this->systemConfig->get(self::CONFIG_MP_ORDER, null)),
+        ], Response::HTTP_OK);
+    }
+
+    #[Route(
+        path: '/api/_action/sellermax-product-custom-tabs/config',
+        name: 'api.action.sellermax-product-custom-tabs.config',
+        methods: ['POST']
+    )]
+    public function saveConfig(Request $request, Context $context): JsonResponse
+    {
+        $payload = json_decode($request->getContent(), true);
+        if (!\is_array($payload)) {
+            return new JsonResponse(['success' => false, 'message' => 'Ungültiger JSON-Body.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $names = $payload['enabledFieldNames'] ?? null;
+        if (!\is_array($names)) {
+            return new JsonResponse(['success' => false, 'message' => 'enabledFieldNames (Array) erforderlich.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $allowed = $this->allowedProductFieldNames($context);
+        $clean = [];
+        foreach ($names as $n) {
+            if (!\is_string($n)) {
+                continue;
+            }
+            $n = trim($n);
+            if ($n === '' || !\in_array($n, $allowed, true)) {
+                continue;
+            }
+            $clean[] = $n;
+        }
+
+        $this->systemConfig->set(self::CONFIG_ENABLED_JSON, json_encode($clean, JSON_THROW_ON_ERROR), null);
+
+        if (\array_key_exists('hideEmptyTabs', $payload)) {
+            $this->systemConfig->set(self::CONFIG_HIDE_EMPTY, filter_var($payload['hideEmptyTabs'], FILTER_VALIDATE_BOOLEAN), null);
+        }
+
+        if (\array_key_exists('tabMeasurementsEnabled', $payload)) {
+            $this->systemConfig->set(self::CONFIG_TAB_MEASUREMENTS, filter_var($payload['tabMeasurementsEnabled'], FILTER_VALIDATE_BOOLEAN), null);
+        }
+
+        if (\array_key_exists('tabPropertiesEnabled', $payload)) {
+            $this->systemConfig->set(self::CONFIG_TAB_PROPERTIES, filter_var($payload['tabPropertiesEnabled'], FILTER_VALIDATE_BOOLEAN), null);
+        }
+
+        if (\array_key_exists('reviewsLayout', $payload)) {
+            $this->systemConfig->set(self::CONFIG_REVIEWS_LAYOUT, $this->normalizeReviewsLayout($payload['reviewsLayout']), null);
+        }
+
+        if (\array_key_exists('measurementsPropertiesOrder', $payload)) {
+            $this->systemConfig->set(self::CONFIG_MP_ORDER, $this->normalizeMpOrder($payload['measurementsPropertiesOrder']), null);
+        }
+
+        return new JsonResponse(['success' => true, 'enabledFieldNames' => $clean], Response::HTTP_OK);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function allowedProductFieldNames(Context $context): array
+    {
+        $criteria = new Criteria();
+        $criteria->addAssociation('customFieldSet.relations');
+        $criteria->setLimit(500);
+        $result = $this->customFieldRepository->search($criteria, $context);
+        $out = [];
+        foreach ($result->getEntities() as $field) {
+            if ($this->tabsBuilder->isProductCustomField($field)) {
+                $out[] = $field->getName();
+            }
+        }
+
+        return $out;
+    }
+
+    private function normalizeReviewsLayout(mixed $raw): string
+    {
+        $allowed = [
+            ProductCustomTabsStruct::REVIEWS_LAYOUT_DEFAULT,
+            ProductCustomTabsStruct::REVIEWS_LAYOUT_REVIEWS_FIRST,
+            ProductCustomTabsStruct::REVIEWS_LAYOUT_AFTER_CF,
+            ProductCustomTabsStruct::REVIEWS_LAYOUT_BELOW_DESCRIPTION,
+        ];
+        if (\is_string($raw) && \in_array($raw, $allowed, true)) {
+            return $raw;
+        }
+
+        return ProductCustomTabsStruct::REVIEWS_LAYOUT_DEFAULT;
+    }
+
+    private function normalizeMpOrder(mixed $raw): string
+    {
+        if ($raw === ProductCustomTabsStruct::MEASUREMENTS_PROPERTIES_ORDER_PROPERTIES_FIRST) {
+            return ProductCustomTabsStruct::MEASUREMENTS_PROPERTIES_ORDER_PROPERTIES_FIRST;
+        }
+
+        return ProductCustomTabsStruct::MEASUREMENTS_PROPERTIES_ORDER_MEASUREMENTS_FIRST;
+    }
+}

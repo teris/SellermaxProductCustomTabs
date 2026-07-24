@@ -1,0 +1,150 @@
+<sw-page class="sellermax-product-custom-tabs-settings">
+    <template #smart-bar-header>
+        <h2>{{ $tc('sellermax-product-custom-tabs.general.title') }}</h2>
+    </template>
+
+    <template #smart-bar-actions>
+        <sw-button-process
+            variant="primary"
+            :is-loading="isSaving"
+            :disabled="isLoading"
+            @click="onSave"
+        >
+            {{ $tc('sellermax-product-custom-tabs.settings.save') }}
+        </sw-button-process>
+    </template>
+
+    <template #content>
+        <sw-card-view v-if="!isLoading">
+            <sw-card :title="$tc('sellermax-product-custom-tabs.settings.cardOptions')">
+                <sw-switch-field
+                    v-model:value="hideEmptyTabs"
+                    :label="$tc('sellermax-product-custom-tabs.settings.hideEmpty')"
+                />
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.hideEmptyHint') }}</p>
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.storefrontHint') }}</p>
+            </sw-card>
+
+            <sw-card :title="$tc('sellermax-product-custom-tabs.settings.cardSystemTabs')">
+                <sw-switch-field
+                    v-model:value="tabMeasurementsEnabled"
+                    :label="$tc('sellermax-product-custom-tabs.settings.tabMeasurements')"
+                />
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.tabMeasurementsHint') }}</p>
+                <sw-switch-field
+                    v-model:value="tabPropertiesEnabled"
+                    :label="$tc('sellermax-product-custom-tabs.settings.tabProperties')"
+                />
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.tabPropertiesHint') }}</p>
+                <sw-single-select
+                    :value="measurementsPropertiesOrder"
+                    :label="$tc('sellermax-product-custom-tabs.settings.mpOrderLabel')"
+                    :options="measurementsPropertiesOrderOptions"
+                    @update:value="measurementsPropertiesOrder = $event"
+                />
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.mpOrderHint') }}</p>
+            </sw-card>
+
+            <sw-card :title="$tc('sellermax-product-custom-tabs.settings.cardReviewsLayout')">
+                <sw-single-select
+                    :value="reviewsLayout"
+                    :label="$tc('sellermax-product-custom-tabs.settings.reviewsLayoutLabel')"
+                    :options="reviewsLayoutOptions"
+                    @update:value="reviewsLayout = $event"
+                />
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.reviewsLayoutHint') }}</p>
+            </sw-card>
+
+            <sw-card
+                v-if="enabledNames.length > 0"
+                :title="$tc('sellermax-product-custom-tabs.settings.cardOrder')"
+            >
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.orderHint') }}</p>
+                <ul class="sellermax-pcf-order-list">
+                    <li
+                        v-for="(name, index) in enabledNames"
+                        :key="name"
+                        class="sellermax-pcf-order-item"
+                    >
+                        <span class="sellermax-pcf-order-label">{{ labelForFieldName(name) }}</span>
+                        <span class="sellermax-pcf-tech">{{ name }}</span>
+                        <div class="sellermax-pcf-order-actions">
+                            <sw-button
+                                size="small"
+                                :disabled="index === 0"
+                                class="sellermax-pcf-order-btn"
+                                @click="moveEnabledUp(index)"
+                            >
+                                {{ $tc('sellermax-product-custom-tabs.settings.moveUp') }}
+                            </sw-button>
+                            <sw-button
+                                size="small"
+                                :disabled="index === enabledNames.length - 1"
+                                class="sellermax-pcf-order-btn"
+                                @click="moveEnabledDown(index)"
+                            >
+                                {{ $tc('sellermax-product-custom-tabs.settings.moveDown') }}
+                            </sw-button>
+                        </div>
+                    </li>
+                </ul>
+            </sw-card>
+
+            <sw-card :title="$tc('sellermax-product-custom-tabs.settings.cardFields')">
+                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.fieldsHint') }}</p>
+                <p v-if="fields.length === 0" class="sw-field__hint">
+                    {{ $tc('sellermax-product-custom-tabs.settings.noFields') }}
+                </p>
+                <div v-for="field in fields" :key="field.name" class="sellermax-pcf-row">
+                    <sw-switch-field
+                        :label="field.label"
+                        :value="isActive(field.name)"
+                        @update:value="onToggle(field.name, $event)"
+                    />
+                    <span class="sellermax-pcf-tech">{{ field.name }}</span>
+                </div>
+            </sw-card>
+        </sw-card-view>
+        <sw-loader v-else />
+    </template>
+</sw-page>
+
+<style scoped>
+.sellermax-pcf-row {
+    margin-bottom: 12px;
+}
+.sellermax-pcf-tech {
+    display: block;
+    font-size: 12px;
+    color: #52667a;
+    margin: -8px 0 0 0;
+}
+.sellermax-pcf-order-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.sellermax-pcf-order-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #d1d9e0;
+}
+.sellermax-pcf-order-item:last-child {
+    border-bottom: none;
+}
+.sellermax-pcf-order-label {
+    flex: 1 1 200px;
+    font-weight: 600;
+}
+.sellermax-pcf-order-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.sellermax-pcf-order-btn {
+    min-width: 0;
+}
+</style>

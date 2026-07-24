@@ -1,0 +1,6 @@
+{% for tab in tAfterRev %}
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/tab-navigation-li.html.twig' with {
+        tab: tab,
+        linkClass: 'review-tab',
+    } %}
+{% endfor %}

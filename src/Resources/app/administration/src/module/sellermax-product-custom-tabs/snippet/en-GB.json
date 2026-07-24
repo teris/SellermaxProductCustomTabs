@@ -1,0 +1,42 @@
+{
+    "sellermax-product-custom-tabs": {
+        "general": {
+            "title": "Product tabs (custom fields)",
+            "description": "Additional product detail tabs from product custom fields.",
+            "menu": "Product tabs (custom fields)"
+        },
+        "settings": {
+            "save": "Save",
+            "loadError": "Could not load data.",
+            "saveSuccess": "Saved.",
+            "saveError": "Save failed.",
+            "cardOptions": "Options",
+            "hideEmpty": "Hide tabs without content",
+            "hideEmptyHint": "When enabled, a tab is only shown if the product has a non-empty value for that custom field.",
+            "storefrontHint": "If storefront content is missing: you can expose custom fields for the Store API under Settings → Custom fields; this plugin also tries to load values from the product translation when needed.",
+            "cardSystemTabs": "Shopware data as tabs",
+            "tabMeasurements": "Product dimensions as tab (right after “Description”)",
+            "tabMeasurementsHint": "Shows weight and length/width/height (including converted units when available). In the default theme, dimensions are not part of the long description text.",
+            "tabProperties": "Properties as tab (right after “Description”)",
+            "tabPropertiesHint": "The properties table is hidden below the description whenever the properties tab is shown for that product (with “hide empty tabs” and no properties, it stays below the description).",
+            "mpOrderLabel": "Order: measurements / properties",
+            "mpOrderHint": "Only applies when both tabs are enabled and shown.",
+            "mpOrderMeasurementsFirst": "Measurements first, then properties",
+            "mpOrderPropertiesFirst": "Properties first, then measurements",
+            "cardReviewsLayout": "Description and reviews",
+            "reviewsLayoutLabel": "Storefront behaviour",
+            "reviewsLayoutHint": "The first tab is selected by default. After submitting a review, focus follows Shopware’s behaviour (review tab or inline block under the description).",
+            "reviewsLayoutDefault": "Description first, then reviews (before custom-field tabs)",
+            "reviewsLayoutReviewsFirst": "Reviews first, then description (and measurements/properties)",
+            "reviewsLayoutAfterCf": "Reviews after custom-field tabs (at the end)",
+            "reviewsLayoutBelow": "No review tab — reviews below the description text",
+            "cardOrder": "Tab order",
+            "orderHint": "Order of custom-field tabs (after tabs determined by Shopware and the settings above).",
+            "moveUp": "Move up",
+            "moveDown": "Move down",
+            "cardFields": "Product custom fields (product field sets only)",
+            "fieldsHint": "Enable the fields that should appear as extra tabs. Set their order in the “Tab order” section.",
+            "noFields": "No matching custom fields. Create a custom field set linked to the “product” entity."
+        }
+    }
+}

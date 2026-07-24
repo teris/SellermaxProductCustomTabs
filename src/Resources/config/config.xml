@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+
+    <card>
+        <title>Produkt-Tabs (Zusatzfelder)</title>
+        <title lang="de-DE">Produkt-Tabs (Zusatzfelder)</title>
+
+        <input-field type="bool">
+            <name>hideEmptyTabs</name>
+            <label>Tabs ohne Inhalt ausblenden</label>
+            <label lang="de-DE">Tabs ohne Inhalt ausblenden</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <input-field type="bool">
+            <name>tabMeasurementsEnabled</name>
+            <label>Produktmaße als eigenen Tab (neben Beschreibung)</label>
+            <label lang="de-DE">Produktmaße als eigenen Tab (neben Beschreibung)</label>
+            <defaultValue>false</defaultValue>
+        </input-field>
+
+        <input-field type="bool">
+            <name>tabPropertiesEnabled</name>
+            <label>Eigenschaften als eigenen Tab; unter Beschreibung ausblenden</label>
+            <label lang="de-DE">Eigenschaften als eigenen Tab; unter Beschreibung ausblenden</label>
+            <defaultValue>false</defaultValue>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>measurementsPropertiesOrder</name>
+            <label>Reihenfolge: Produktmaße und Eigenschaften (wenn beide als Tabs aktiv)</label>
+            <label lang="de-DE">Reihenfolge: Produktmaße und Eigenschaften (wenn beide als Tabs aktiv)</label>
+            <helpText>Only applies when both “Product dimensions” and “Properties” tabs are enabled.</helpText>
+            <helpText lang="de-DE">Gilt nur, wenn sowohl „Produktmaße“ als auch „Eigenschaften“ als Tab aktiv sind.</helpText>
+            <options>
+                <option>
+                    <id>measurements_first</id>
+                    <name>Measurements, then properties</name>
+                    <name lang="de-DE">Zuerst Maße, dann Eigenschaften</name>
+                </option>
+                <option>
+                    <id>properties_first</id>
+                    <name>Properties, then measurements</name>
+                    <name lang="de-DE">Zuerst Eigenschaften, dann Maße</name>
+                </option>
+            </options>
+            <defaultValue>measurements_first</defaultValue>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>reviewsLayout</name>
+            <label>Beschreibung und Bewertungen (Standard-Tabs von Shopware)</label>
+            <label lang="de-DE">Beschreibung und Bewertungen (Standard-Tabs von Shopware)</label>
+            <helpText>Controls order of Description / Reviews and whether reviews appear as a tab or below the description text.</helpText>
+            <helpText lang="de-DE">Steuert die Reihenfolge von Beschreibung und Bewertungen sowie, ob Bewertungen als eigener Tab oder direkt unter dem Beschreibungstext erscheinen.</helpText>
+            <options>
+                <option>
+                    <id>default</id>
+                    <name>Description first, then reviews (before custom-field tabs)</name>
+                    <name lang="de-DE">Zuerst Beschreibung, dann Bewertungen (vor den Zusatzfeld-Tabs)</name>
+                </option>
+                <option>
+                    <id>reviews_first</id>
+                    <name>Reviews first, then description (and measurements/properties)</name>
+                    <name lang="de-DE">Zuerst Bewertungen, dann Beschreibung (und Maße/Eigenschaften)</name>
+                </option>
+                <option>
+                    <id>reviews_after_custom_fields</id>
+                    <name>Reviews after custom-field tabs (at the end)</name>
+                    <name lang="de-DE">Bewertungen nach den Zusatzfeld-Tabs (ganz hinten)</name>
+                </option>
+                <option>
+                    <id>reviews_below_description</id>
+                    <name>No review tab — reviews below description text</name>
+                    <name lang="de-DE">Kein Bewertungs-Tab — Bewertungen unter dem Beschreibungstext</name>
+                </option>
+            </options>
+            <defaultValue>default</defaultValue>
+        </input-field>
+
+        <input-field type="textarea">
+            <name>enabledFieldNamesHint</name>
+            <copyable>true</copyable>
+            <label>Hinweis</label>
+            <label lang="de-DE">Hinweis</label>
+            <defaultValue><![CDATA[Welche Zusatzfelder als Tabs erscheinen, steuern Sie unter „Einstellungen“ → Erweiterungen → Sellermax Produkt-Tabs (Zusatzfelder). Es werden nur Zusatzfelder angeboten, die einem Feldset für die Entität „product“ zugeordnet sind.]]></defaultValue>
+        </input-field>
+    </card>
+</config>

@@ -1,0 +1,31 @@
+{
+    "name": "sellermax/product-custom-tabs",
+    "description": "Zus\u00e4tzliche Produkt-Detail-Tabs aus Produkt-Zusatzfeldern; Aktivierung global in der Administration.",
+    "type": "shopware-platform-plugin",
+    "license": "proprietary",
+    "version": "1.1.5",
+    "authors": [
+        {
+            "name": "Teris Cooper",
+            "email": "shopware@orga-consult.eu",
+            "homepage": "https://www.orga-consult.eu"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "shopware/core": "^6.5",
+        "shopware/storefront": "^6.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "SellermaxProductCustomTabs\\": "src/"
+        }
+    },
+    "extra": {
+        "shopware-plugin-class": "SellermaxProductCustomTabs\\SellermaxProductCustomTabs",
+        "label": {
+            "de-DE": "Sellermax Produkt-Tabs (Zusatzfelder)",
+            "en-GB": "Sellermax product tabs (custom fields)"
+        }
+    }
+}

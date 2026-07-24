@@ -1,0 +1,57 @@
+{% import '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/pcf-reviews-layout.macro.twig' as smPcfReviewsLayout %}
+{% set layout = smPcfReviewsLayout.resolve(smTabs) %}
+{% set showReview = config('core.listing.showReview') %}
+{% set reviewFormActive = (ratingSuccessVal == 1) or (ratingSuccessVal == -1) %}
+{% set below = layout == 'reviews_below_description' %}
+{% set revFirst = layout == 'reviews_first' and showReview %}
+{% set revAfterCf = layout == 'reviews_after_custom_fields' and showReview %}
+
+{% if not showReview %}
+    {% set descNavActive = true %}
+    {% set revNavActive = false %}
+{% elseif below %}
+    {% set descNavActive = true %}
+    {% set revNavActive = false %}
+{% elseif revFirst %}
+    {% set revNavActive = true %}
+    {% set descNavActive = false %}
+{% else %}
+    {% set descNavActive = not reviewFormActive %}
+    {% set revNavActive = reviewFormActive %}
+{% endif %}
+
+{% set tAfterDesc = smTabs ? smTabs.getTabsAfterDescription() : [] %}
+{% set tAfterRev = smTabs ? smTabs.getTabsAfterReview() : [] %}
+
+<div class="tab-content">
+    {% if revFirst %}
+        {% if showReview and not below %}
+            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/review-tab-pane-block.html.twig' %}
+        {% endif %}
+    {% endif %}
+
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/description-tab-pane-block.html.twig' %}
+
+    {% for tab in tAfterDesc %}
+        {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/tab-content-pane.html.twig' %}
+    {% endfor %}
+
+    {% if not revFirst and not revAfterCf %}
+        {% if showReview and not below %}
+            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/review-tab-pane-block.html.twig' %}
+        {% endif %}
+    {% endif %}
+
+    {% if revAfterCf %}
+        {% for tab in tAfterRev %}
+            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/tab-content-pane.html.twig' %}
+        {% endfor %}
+        {% if showReview and not below %}
+            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/review-tab-pane-block.html.twig' %}
+        {% endif %}
+    {% else %}
+        {% for tab in tAfterRev %}
+            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/tab-content-pane.html.twig' %}
+        {% endfor %}
+    {% endif %}
+</div>

@@ -1,0 +1,35 @@
+{% sw_extends '@Storefront/storefront/page/product-detail/tabs.html.twig' %}
+
+{% block page_product_detail_tabs_navigation_container %}
+    {% set smProduct = page.product %}
+    {% set smTabs = smProduct.extensions.sellermaxProductCustomTabs ?? null %}
+    {% set ratingSuccessVal = ratingSuccess ?? null %}
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-tabs-unified-navigation.html.twig' with {
+        smTabs: smTabs,
+        ratingSuccessVal: ratingSuccessVal,
+        descriptionTabId: 'description-tab',
+        descriptionTabHref: '#description-tab-pane',
+        descriptionTabContent: 'description-tab-pane',
+        reviewTabId: 'review-tab',
+        reviewTabHref: '#review-tab-pane',
+        reviewTabContent: 'review-tab-pane',
+        previewProduct: page.product,
+    } %}
+{% endblock %}
+
+{% block page_product_detail_tabs_content_container %}
+    {% set smProduct = page.product %}
+    {% set smTabs = smProduct.extensions.sellermaxProductCustomTabs ?? null %}
+    {% set ratingSuccessVal = ratingSuccess ?? null %}
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-tabs-unified-content.html.twig' with {
+        smTabs: smTabs,
+        smProduct: smProduct,
+        product: page.product,
+        reviewsData: page.reviews,
+        ratingSuccessVal: ratingSuccessVal,
+        descriptionTabId: 'description-tab',
+        descriptionTabContent: 'description-tab-pane',
+        reviewTabId: 'review-tab',
+        reviewTabContent: 'review-tab-pane',
+    } %}
+{% endblock %}

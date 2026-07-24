@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "js/sellermax-product-custom-tabs.js",
+    "name": "sellermax-product-custom-tabs",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "css/sellermax-product-custom-tabs.css"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+<li class="nav-item">
+    <a class="nav-link {% if revNavActive %}active{% endif %} product-detail-tab-navigation-link review-tab"
+       id="{{ reviewTabId }}"
+       data-bs-toggle="tab"
+       data-off-canvas-tabs="true"
+       href="{{ reviewTabHref }}"
+       role="tab"
+       aria-controls="{{ reviewTabContent }}"
+       aria-selected="{{ revNavActive ? 'true' : 'false' }}">
+        {{ 'detail.tabsReview'|trans|sw_sanitize }}
+        <span class="product-detail-tab-navigation-icon">
+            {% sw_icon 'arrow-medium-right' style {'pack':'solid'} %}
+        </span>
+    </a>
+</li>

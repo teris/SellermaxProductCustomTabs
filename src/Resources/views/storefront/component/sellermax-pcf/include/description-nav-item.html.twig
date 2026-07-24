@@ -1,0 +1,24 @@
+<li class="nav-item">
+    <a class="nav-link {% if descNavActive %}active{% endif %} product-detail-tab-navigation-link description-tab"
+       id="{{ descriptionTabId }}"
+       data-bs-toggle="tab"
+       data-off-canvas-tabs="true"
+       href="{{ descriptionTabHref }}"
+       role="tab"
+       aria-controls="{{ descriptionTabContent }}"
+       aria-selected="{{ descNavActive ? 'true' : 'false' }}">
+        <span>{{ 'detail.tabsDescription'|trans|sw_sanitize }}</span>
+        <span class="product-detail-tab-navigation-icon">
+            {% sw_icon 'arrow-medium-right' style {'pack':'solid'} %}
+        </span>
+        {% set smDescPreview = (previewProduct and previewProduct.translated) ? previewProduct.translated.description|default('') : '' %}
+        {% if smDescPreview|length > 0 %}
+            <span class="product-detail-tab-preview">
+                {{ smDescPreview|raw|striptags|sw_sanitize|u.truncate(125, '…') }}
+                {% if smDescPreview|length >= 126 %}
+                    <span class="product-detail-tab-preview-more">{{ 'detail.tabsPreviewMore'|trans|sw_sanitize }}</span>
+                {% endif %}
+            </span>
+        {% endif %}
+    </a>
+</li>

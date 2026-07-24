@@ -1,0 +1,13 @@
+{# Erst System-Config (Storefront-Kontext), dann Extension — gleiche Quelle wie im Admin. #}
+{% macro resolve(smTabs) -%}
+    {%- set allowed = ['default', 'reviews_first', 'reviews_after_custom_fields', 'reviews_below_description'] -%}
+    {%- set fromCfg = config('SellermaxProductCustomTabs.config.reviewsLayout') -%}
+    {%- set fromExt = smTabs ? smTabs.getReviewsLayout() : '' -%}
+    {%- if fromCfg in allowed -%}
+        {{- fromCfg -}}
+    {%- elseif fromExt in allowed -%}
+        {{- fromExt -}}
+    {%- else -%}
+        {{- 'default' -}}
+    {%- endif -%}
+{%- endmacro %}

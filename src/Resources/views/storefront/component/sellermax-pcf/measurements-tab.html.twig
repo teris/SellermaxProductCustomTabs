@@ -1,0 +1,67 @@
+{# Sichtbare Produktmaße (analog zu Rich-Snippets im Buy-Widget) #}
+<div class="product-detail-description-text cms-content sellermax-pcf-measurements">
+    <table class="table table-striped product-detail-properties-table">
+        <tbody>
+        {% set m = product.measurements is defined ? product.measurements : null %}
+        {% if m and m.getType('weight') %}
+            {% set u = m.getType('weight') %}
+            {% if u.value > 0 %}
+                <tr>
+                    <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.weight'|trans|sw_sanitize }}</th>
+                    <td class="properties-value">{{ u.value }} {{ u.unit }}</td>
+                </tr>
+            {% endif %}
+        {% elseif product.weight and product.weight > 0 %}
+            <tr>
+                <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.weight'|trans|sw_sanitize }}</th>
+                <td class="properties-value">{{ product.weight }} kg</td>
+            </tr>
+        {% endif %}
+
+        {% if m and m.getType('length') %}
+            {% set u = m.getType('length') %}
+            {% if u.value > 0 %}
+                <tr>
+                    <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.length'|trans|sw_sanitize }}</th>
+                    <td class="properties-value">{{ u.value }} {{ u.unit }}</td>
+                </tr>
+            {% endif %}
+        {% elseif product.length and product.length > 0 %}
+            <tr>
+                <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.length'|trans|sw_sanitize }}</th>
+                <td class="properties-value">{{ product.length }} mm</td>
+            </tr>
+        {% endif %}
+
+        {% if m and m.getType('width') %}
+            {% set u = m.getType('width') %}
+            {% if u.value > 0 %}
+                <tr>
+                    <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.width'|trans|sw_sanitize }}</th>
+                    <td class="properties-value">{{ u.value }} {{ u.unit }}</td>
+                </tr>
+            {% endif %}
+        {% elseif product.width and product.width > 0 %}
+            <tr>
+                <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.width'|trans|sw_sanitize }}</th>
+                <td class="properties-value">{{ product.width }} mm</td>
+            </tr>
+        {% endif %}
+
+        {% if m and m.getType('height') %}
+            {% set u = m.getType('height') %}
+            {% if u.value > 0 %}
+                <tr>
+                    <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.height'|trans|sw_sanitize }}</th>
+                    <td class="properties-value">{{ u.value }} {{ u.unit }}</td>
+                </tr>
+            {% endif %}
+        {% elseif product.height and product.height > 0 %}
+            <tr>
+                <th class="properties-label">{{ 'sellermax-product-custom-tabs.measurements.height'|trans|sw_sanitize }}</th>
+                <td class="properties-value">{{ product.height }} mm</td>
+            </tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>

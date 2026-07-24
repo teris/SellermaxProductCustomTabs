@@ -1,0 +1,9 @@
+<div class="tab-pane fade show {% if revNavActive %}active{% endif %}"
+     id="{{ reviewTabContent }}"
+     role="tabpanel"
+     aria-labelledby="{{ reviewTabId }}">
+    {% sw_include '@Storefront/storefront/component/review/review.html.twig' with {
+        reviews: reviewsData,
+        product: product,
+    } %}
+</div>

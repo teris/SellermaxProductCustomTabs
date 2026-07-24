@@ -1,0 +1,14 @@
+{
+    "sellermax-product-custom-tabs": {
+        "tabs": {
+            "measurements": "Maße",
+            "properties": "Eigenschaften"
+        },
+        "measurements": {
+            "weight": "Gewicht",
+            "length": "Länge",
+            "width": "Breite",
+            "height": "Höhe"
+        }
+    }
+}

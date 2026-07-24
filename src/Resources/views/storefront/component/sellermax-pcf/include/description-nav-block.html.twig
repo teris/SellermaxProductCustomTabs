@@ -1,0 +1,7 @@
+{% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/description-nav-item.html.twig' %}
+{% for tab in tAfterDesc %}
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/tab-navigation-li.html.twig' with {
+        tab: tab,
+        linkClass: 'description-tab',
+    } %}
+{% endfor %}

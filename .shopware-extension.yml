@@ -1,0 +1,72 @@
+# https://developer.shopware.com/docs/products/cli/extension-commands/configuration
+# Maintainer: shopware-cli extension build . | extension zip .
+# Für den Extension Store später: store.icon (PNG ≥512px) und store.images ergänzen
+
+compatibility_date: '2026-02-11'
+
+changelog:
+  enabled: true
+
+store:
+  availabilities:
+    - German
+    - International
+  default_locale: de_DE
+  localizations:
+    - de_DE
+    - en_GB
+  categories:
+    - Administration
+  type: extension
+  automatic_bugfix_version_compatibility: true
+  description:
+    de: file:src/Resources/store/de.md
+    en: file:src/Resources/store/en.md
+  installation_manual:
+    de: file:src/Resources/store/de_manual.md
+    en: file:src/Resources/store/en_manual.md
+  tags:
+    de:
+      - Produkt-Tabs
+      - Zusatzfelder
+      - Produktseite
+      - Administration
+      - CMS
+    en:
+      - product tabs
+      - custom fields
+      - product page
+      - administration
+      - cms
+  highlights:
+    de:
+      - Tabs aus Produkt-Zusatzfeldern auf der Produktseite und in Erlebniswelten
+      - Felder zentral in den Shop-Einstellungen aktivieren oder ausblenden
+    en:
+      - Tabs from product custom fields on the product page and in shopping experiences
+      - Enable or hide fields centrally in shop settings
+  features:
+    de:
+      - Nutzt nur Zusatzfelder aus Feldsets mit Entity-Relation „Produkt“
+      - Native Tab-Darstellung neben Beschreibung und Bewertungen
+      - Optionales Ausblenden leerer Tabs
+    en:
+      - Uses only custom fields from field sets related to the product entity
+      - Native tab layout next to description and reviews
+      - Optional hiding of empty tabs
+  faq:
+    de: []
+    en: []
+  videos:
+    de: []
+    en: []
+
+build:
+  shopwareVersionConstraint: '>=6.5.0 <6.8.0'
+  zip:
+    composer:
+      enabled: false
+    pack:
+      excludes:
+        paths:
+          - .github

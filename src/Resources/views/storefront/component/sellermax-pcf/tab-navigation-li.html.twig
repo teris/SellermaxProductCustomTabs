@@ -1,0 +1,20 @@
+<li class="nav-item" role="presentation">
+    <a class="nav-link product-detail-tab-navigation-link {{ linkClass }} sellermax-product-custom-tab"
+       id="{{ tab.tabId }}"
+       data-bs-toggle="tab"
+       data-off-canvas-tabs="true"
+       href="{{ tab.tabHref }}"
+       role="tab"
+       aria-controls="{{ tab.tabContentId }}">
+        <span>
+            {% if tab.titleSnippet is defined %}
+                {{ tab.titleSnippet|trans|sw_sanitize }}
+            {% else %}
+                {{ tab.title|sw_sanitize }}
+            {% endif %}
+        </span>
+        <span class="product-detail-tab-navigation-icon">
+            {% sw_icon 'arrow-medium-right' style {'pack':'solid'} %}
+        </span>
+    </a>
+</li>

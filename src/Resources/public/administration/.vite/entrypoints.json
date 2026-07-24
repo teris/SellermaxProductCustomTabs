@@ -1,0 +1,23 @@
+{
+  "base": "/bundles/sellermaxproductcustomtabs/administration/",
+  "entryPoints": {
+    "sellermax-product-custom-tabs": {
+      "css": [],
+      "dynamic": [],
+      "js": [
+        "/bundles/sellermaxproductcustomtabs/administration/js/sellermax-product-custom-tabs.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.0.4",
+    7,
+    0,
+    4
+  ],
+  "viteServer": null
+}

@@ -1,0 +1,42 @@
+{
+    "sellermax-product-custom-tabs": {
+        "general": {
+            "title": "Produkt-Tabs (Zusatzfelder)",
+            "description": "Zusätzliche Tabs auf der Produktseite aus Produkt-Zusatzfeldern.",
+            "menu": "Produkt-Tabs (Zusatzfelder)"
+        },
+        "settings": {
+            "save": "Speichern",
+            "loadError": "Daten konnten nicht geladen werden.",
+            "saveSuccess": "Gespeichert.",
+            "saveError": "Speichern fehlgeschlagen.",
+            "cardOptions": "Optionen",
+            "hideEmpty": "Tabs ohne Inhalt ausblenden",
+            "hideEmptyHint": "Wenn aktiv, erscheinen Tabs nur, wenn das Zusatzfeld im Produkt einen sichtbaren Wert hat.",
+            "storefrontHint": "Falls Inhalte im Shop fehlen: Zusatzfelder können unter „Erweiterbarkeit → Zusatzfelder“ zusätzlich für die Store-API freigegeben werden; das Plugin versucht fehlende Werte dennoch aus der Produktübersetzung zu laden.",
+            "cardSystemTabs": "Shopware-Daten als Tabs",
+            "tabMeasurements": "Produktmaße als Tab (direkt nach „Beschreibung“)",
+            "tabMeasurementsHint": "Zeigt Gewicht sowie Länge/Breite/Höhe (inkl. Messsystem-Umrechnung, falls vorhanden). Im Standard-Theme erscheinen Maße nicht in der Fließtext-Beschreibung.",
+            "tabProperties": "Eigenschaften als Tab (direkt nach „Beschreibung“)",
+            "tabPropertiesHint": "Die Eigenschaftstabelle wird unter der Beschreibung ausgeblendet, sobald der Tab für dieses Produkt angezeigt wird (bei „Tabs ohne Inhalt ausblenden“ und fehlenden Eigenschaften bleibt die Tabelle unter der Beschreibung sichtbar).",
+            "mpOrderLabel": "Reihenfolge Maße / Eigenschaften",
+            "mpOrderHint": "Nur relevant, wenn beide Tabs aktiv sind und angezeigt werden.",
+            "mpOrderMeasurementsFirst": "Zuerst Maße, dann Eigenschaften",
+            "mpOrderPropertiesFirst": "Zuerst Eigenschaften, dann Maße",
+            "cardReviewsLayout": "Beschreibung und Bewertungen",
+            "reviewsLayoutLabel": "Darstellung im Shop",
+            "reviewsLayoutHint": "Der erste sichtbare Tab ist standardmäßig ausgewählt. Nach dem Absenden einer Bewertung bleibt der Bewertungsbereich je nach Shopware-Verhalten fokussiert (Tab oder Bereich unter der Beschreibung).",
+            "reviewsLayoutDefault": "Beschreibung zuerst, dann Bewertungen (vor den Zusatzfeld-Tabs)",
+            "reviewsLayoutReviewsFirst": "Bewertungen zuerst, dann Beschreibung (und Maße/Eigenschaften)",
+            "reviewsLayoutAfterCf": "Bewertungen nach den Zusatzfeld-Tabs (ganz hinten)",
+            "reviewsLayoutBelow": "Kein Bewertungs-Tab — Bewertungen unter dem Beschreibungstext",
+            "cardOrder": "Reihenfolge der Tabs",
+            "orderHint": "Die Reihenfolge der Zusatzfeld-Tabs (nach den von Shopware und den Einstellungen oben bestimmten Tabs).",
+            "moveUp": "Nach oben",
+            "moveDown": "Nach unten",
+            "cardFields": "Produkt-Zusatzfelder (nur Feldsets für „product“)",
+            "fieldsHint": "Aktivieren Sie die Felder, die als zusätzliche Tabs erscheinen sollen. Die Reihenfolge legen Sie im Bereich „Reihenfolge der Tabs“ fest.",
+            "noFields": "Keine passenden Zusatzfelder gefunden. Legen Sie ein Zusatzfeld-Feldset an und verknüpfen Sie es mit der Entität „product“."
+        }
+    }
+}
