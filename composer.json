@@ -1,6 +1,6 @@
 {
     "name": "sellermax/product-custom-tabs",
-    "description": "Zus\u00e4tzliche Produkt-Detail-Tabs aus Produkt-Zusatzfeldern; Aktivierung global in der Administration.",
+    "description": "Zusätzliche Produkt-Detail-Tabs aus Produkt-Zusatzfeldern; Aktivierung global in der Administration.",
     "type": "shopware-platform-plugin",
     "license": "proprietary",
     "version": "1.1.5",
@@ -27,5 +27,10 @@
             "de-DE": "Sellermax Produkt-Tabs (Zusatzfelder)",
             "en-GB": "Sellermax product tabs (custom fields)"
         }
+    },
+    "homepage": "https://github.com/teris/SellermaxProductCustomTabs",
+    "support": {
+        "source": "https://github.com/teris/SellermaxProductCustomTabs",
+        "issues": "https://github.com/teris/SellermaxProductCustomTabs/issues"
     }
 }
