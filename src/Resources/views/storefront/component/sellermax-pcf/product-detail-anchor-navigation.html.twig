@@ -12,18 +12,19 @@
 
 {% set itemByKey = {} %}
 {% for item in anchorItems %}
-    {% set itemByKey = itemByKey|merge({ (item.layoutKey): item }) %}
+    {% set itemLayoutKey = item.layoutKey|default(null) %}
+    {% if itemLayoutKey %}
+        {% set itemByKey = itemByKey|merge({ (itemLayoutKey): item }) %}
+    {% endif %}
 {% endfor %}
 {% set anchorLayout = smTabs ? smTabs.getAnchorLayout() : [] %}
-{% set linkedKeys = [] %}
 
 <nav class="sellermax-pcf-anchor-navigation" data-sellermax-anchor-navigation="true" aria-label="{{ 'sellermax-product-custom-tabs.anchorNavigation.label'|trans|striptags }}">
     <ul class="sellermax-pcf-anchor-list">
         {% for row in anchorLayout %}
             {% for key in row.columns %}
-                {% if key and itemByKey[key] is defined and key not in linkedKeys %}
+                {% if key and itemByKey[key] is defined %}
                     {% set item = itemByKey[key] %}
-                    {% set linkedKeys = linkedKeys|merge([key]) %}
                     {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-link.html.twig' with {
                         targetId: item.tabContentId,
                         titleSnippet: item.titleSnippet ?? null,
@@ -33,7 +34,8 @@
             {% endfor %}
         {% endfor %}
         {% for item in anchorItems %}
-            {% if item.layoutKey not in linkedKeys %}
+            {% set itemLayoutKey = item.layoutKey|default(null) %}
+            {% if not smTabs or not smTabs.isAnchorLayoutKeyAssigned(itemLayoutKey) %}
                 {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-link.html.twig' with {
                     targetId: item.tabContentId,
                     titleSnippet: item.titleSnippet ?? null,

@@ -232,16 +232,27 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
         async onSave() {
             this.isSaving = true;
             try {
-                await this.postAction('config', {
+                const anchorLayout = this.normalizeAnchorLayout(
+                    JSON.parse(JSON.stringify(this.anchorLayout)),
+                );
+                const res = await this.postAction('config', {
                     enabledFieldNames: this.enabledNames,
                     hideEmptyTabs: this.hideEmptyTabs,
                     tabMeasurementsEnabled: this.tabMeasurementsEnabled,
                     tabPropertiesEnabled: this.tabPropertiesEnabled,
                     displayMode: this.displayMode,
-                    anchorLayout: this.anchorLayout,
+                    anchorLayout,
                     reviewsLayout: this.reviewsLayout,
                     measurementsPropertiesOrder: this.measurementsPropertiesOrder,
                 });
+                const savedLayout = this.normalizeAnchorLayout(res?.data?.anchorLayout);
+                if (
+                    this.displayMode === 'anchors'
+                    && anchorLayout.length > 0
+                    && JSON.stringify(savedLayout) !== JSON.stringify(anchorLayout)
+                ) {
+                    throw new Error(this.$tc('sellermax-product-custom-tabs.settings.layoutSaveMismatch'));
+                }
                 this.createNotificationSuccess({
                     message: this.$tc('sellermax-product-custom-tabs.settings.saveSuccess'),
                 });

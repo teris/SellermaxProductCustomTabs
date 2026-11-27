@@ -22,41 +22,67 @@
 
 {% set itemByKey = {} %}
 {% for item in anchorItems %}
-    {% set itemByKey = itemByKey|merge({ (item.layoutKey): item }) %}
+    {% set itemLayoutKey = item.layoutKey|default(null) %}
+    {% if itemLayoutKey %}
+        {% set itemByKey = itemByKey|merge({ (itemLayoutKey): item }) %}
+    {% endif %}
 {% endfor %}
 {% set anchorLayout = smTabs ? smTabs.getAnchorLayout() : [] %}
-{% set placedKeys = [] %}
 
 <div class="sellermax-pcf-anchor-content">
-    {% for row in anchorLayout %}
-        {% set rowHasContent = false %}
-        {% for key in row.columns %}
-            {% if key and itemByKey[key] is defined and key not in placedKeys %}
-                {% set rowHasContent = true %}
-            {% endif %}
-        {% endfor %}
-        {% if rowHasContent %}
+    {% if anchorLayout %}
+        {% for row in anchorLayout %}
             <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--{{ row.columns|length }}">
                 {% for key in row.columns %}
                     <div class="sellermax-pcf-anchor-grid-cell">
-                        {% if key and itemByKey[key] is defined and key not in placedKeys %}
+                        {% if key and itemByKey[key] is defined %}
                             {% set item = itemByKey[key] %}
-                            {% set placedKeys = placedKeys|merge([key]) %}
                             {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-item-section.html.twig' %}
                         {% endif %}
                     </div>
                 {% endfor %}
             </div>
-        {% endif %}
-    {% endfor %}
+        {% endfor %}
 
-    {% for item in anchorItems %}
-        {% if item.layoutKey not in placedKeys %}
-            <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--1 sellermax-pcf-anchor-grid-unassigned">
+        {% set unassignedItems = [] %}
+        {% for candidate in anchorItems %}
+            {% set candidateLayoutKey = candidate.layoutKey|default(null) %}
+            {% if not smTabs.isAnchorLayoutKeyAssigned(candidateLayoutKey) %}
+                {% set unassignedItems = unassignedItems|merge([candidate]) %}
+            {% endif %}
+        {% endfor %}
+        {% for fallbackRow in unassignedItems|batch(3, null) %}
+            <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--3 sellermax-pcf-anchor-grid-unassigned">
+                {% for candidate in fallbackRow %}
+                    <div class="sellermax-pcf-anchor-grid-cell">
+                        {% if candidate %}
+                            {% set item = candidate %}
+                            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-item-section.html.twig' %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% else %}
+        {% if anchorItems|first %}
+            {% set item = anchorItems|first %}
+            <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--1 sellermax-pcf-anchor-grid-fallback">
                 <div class="sellermax-pcf-anchor-grid-cell">
                     {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-item-section.html.twig' %}
                 </div>
             </div>
         {% endif %}
-    {% endfor %}
+        {% for fallbackRow in anchorItems|slice(1)|batch(3, null) %}
+            <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--3 sellermax-pcf-anchor-grid-fallback">
+                {% for candidate in fallbackRow %}
+                    <div class="sellermax-pcf-anchor-grid-cell">
+                        {% if candidate %}
+                            {% set item = candidate %}
+                            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-item-section.html.twig' %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endif %}
 </div>

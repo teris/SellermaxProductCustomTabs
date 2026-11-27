@@ -3,6 +3,7 @@
 namespace SellermaxProductCustomTabs\Controller;
 
 use SellermaxProductCustomTabs\Service\ProductCustomTabsBuilder;
+use SellermaxProductCustomTabs\Service\LayoutConfigService;
 use SellermaxProductCustomTabs\Struct\ProductCustomTabsStruct;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -32,14 +33,17 @@ class ProductCustomTabsAdminController extends AbstractController
 
     private const CONFIG_DISPLAY_MODE = 'SellermaxProductCustomTabs.config.displayMode';
 
-    private const CONFIG_ANCHOR_LAYOUT = 'SellermaxProductCustomTabs.config.anchorLayoutJson';
+    private const CONFIG_ANCHOR_LAYOUT = 'SellermaxProductCustomTabs.config.anchorLayout';
 
-    private const CONFIG_ANCHOR_MODE_ENABLED = 'SellermaxProductCustomTabs.config.anchorModeEnabled';
+    private const CONFIG_ANCHOR_LAYOUT_LEGACY = 'SellermaxProductCustomTabs.config.anchorLayoutJson';
+
+    private const CONFIG_LAYOUT_SNAPSHOT = 'SellermaxProductCustomTabs.config.layoutSnapshotJson';
 
     public function __construct(
         private readonly EntityRepository $customFieldRepository,
         private readonly SystemConfigService $systemConfig,
         private readonly ProductCustomTabsBuilder $tabsBuilder,
+        private readonly LayoutConfigService $layoutConfig,
     ) {
     }
 
@@ -81,7 +85,7 @@ class ProductCustomTabsAdminController extends AbstractController
             'reviewsLayout' => $this->normalizeReviewsLayout($this->systemConfig->get(self::CONFIG_REVIEWS_LAYOUT, null)),
             'measurementsPropertiesOrder' => $this->normalizeMpOrder($this->systemConfig->get(self::CONFIG_MP_ORDER, null)),
             'displayMode' => $this->resolveDisplayMode(),
-            'anchorLayout' => $this->decodeAnchorLayout($this->systemConfig->get(self::CONFIG_ANCHOR_LAYOUT, null)),
+            'anchorLayout' => $this->loadAnchorLayout(),
         ], Response::HTTP_OK);
     }
 
@@ -140,11 +144,8 @@ class ProductCustomTabsAdminController extends AbstractController
         if (\array_key_exists('displayMode', $payload)) {
             $displayMode = $this->normalizeDisplayMode($payload['displayMode']);
             $this->systemConfig->set(self::CONFIG_DISPLAY_MODE, $displayMode, null);
-            $this->systemConfig->set(
-                self::CONFIG_ANCHOR_MODE_ENABLED,
-                $displayMode === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS,
-                null
-            );
+        } else {
+            $displayMode = $this->resolveDisplayMode();
         }
 
         if (\array_key_exists('anchorLayout', $payload)) {
@@ -152,11 +153,36 @@ class ProductCustomTabsAdminController extends AbstractController
             foreach ($clean as $name) {
                 $allowedLayoutKeys[] = 'custom:' . $name;
             }
-            $anchorLayout = $this->sanitizeAnchorLayout($payload['anchorLayout'], $allowedLayoutKeys);
-            $this->systemConfig->set(self::CONFIG_ANCHOR_LAYOUT, json_encode($anchorLayout, JSON_THROW_ON_ERROR), null);
+            $anchorLayout = $displayMode === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS
+                ? $this->sanitizeAnchorLayout($payload['anchorLayout'], $allowedLayoutKeys)
+                : [];
+            // Ab 1.4.0 nativ speichern. Der alte JSON-Key bleibt für Downgrades und
+            // bereits installierte Versionen synchron erhalten.
+            $this->systemConfig->set(self::CONFIG_ANCHOR_LAYOUT, $anchorLayout, null);
+            $this->systemConfig->set(self::CONFIG_ANCHOR_LAYOUT_LEGACY, json_encode($anchorLayout, JSON_THROW_ON_ERROR), null);
         }
 
-        return new JsonResponse(['success' => true, 'enabledFieldNames' => $clean], Response::HTTP_OK);
+        $effectiveAnchorLayout = $anchorLayout ?? $this->loadAnchorLayout();
+        $layoutSnapshot = [
+            'version' => 2,
+            'displayMode' => $displayMode,
+            'anchorLayout' => $effectiveAnchorLayout,
+            'enabledFieldNames' => $clean,
+        ];
+        $this->systemConfig->set(
+            self::CONFIG_LAYOUT_SNAPSHOT,
+            json_encode($layoutSnapshot, JSON_THROW_ON_ERROR),
+            null
+        );
+        $this->layoutConfig->save($layoutSnapshot);
+
+        return new JsonResponse([
+            'success' => true,
+            'enabledFieldNames' => $clean,
+            'displayMode' => $displayMode,
+            'anchorLayout' => $effectiveAnchorLayout,
+            'savedLayoutRows' => \count($effectiveAnchorLayout),
+        ], Response::HTTP_OK);
     }
 
     /**
@@ -213,19 +239,17 @@ class ProductCustomTabsAdminController extends AbstractController
 
     private function resolveDisplayMode(): string
     {
-        $explicit = $this->systemConfig->get(self::CONFIG_ANCHOR_MODE_ENABLED, null);
-        if ($explicit !== null) {
-            return (bool) $explicit
-                ? ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS
-                : ProductCustomTabsStruct::DISPLAY_MODE_TABS;
+        $configured = $this->normalizeDisplayMode($this->systemConfig->get(self::CONFIG_DISPLAY_MODE, null));
+        if ($configured === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS) {
+            return ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
         }
 
-        $layout = $this->decodeAnchorLayout($this->systemConfig->get(self::CONFIG_ANCHOR_LAYOUT, null));
+        $layout = $this->loadAnchorLayout();
         if ($layout !== []) {
             return ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
         }
 
-        return $this->normalizeDisplayMode($this->systemConfig->get(self::CONFIG_DISPLAY_MODE, null));
+        return ProductCustomTabsStruct::DISPLAY_MODE_TABS;
     }
 
     /**
@@ -233,12 +257,51 @@ class ProductCustomTabsAdminController extends AbstractController
      */
     private function decodeAnchorLayout(mixed $raw): array
     {
-        if (!\is_string($raw) || trim($raw) === '') {
-            return [];
+        if (\is_array($raw)) {
+            return $raw;
         }
-        $decoded = json_decode($raw, true);
+        if (\is_string($raw) && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
 
-        return \is_array($decoded) ? $decoded : [];
+            return \is_array($decoded) ? $decoded : [];
+        }
+
+        return [];
+    }
+
+    /**
+     * @return list<array{columns: list<string|null>}>
+     */
+    private function loadAnchorLayout(): array
+    {
+        $snapshot = $this->layoutConfig->load();
+        if (($snapshot['version'] ?? null) !== 2) {
+            $snapshot = $this->decodeLayoutSnapshot($this->systemConfig->get(self::CONFIG_LAYOUT_SNAPSHOT, null));
+        }
+        if (\in_array($snapshot['version'] ?? null, [1, 2], true)) {
+            return $this->decodeAnchorLayout($snapshot['anchorLayout'] ?? []);
+        }
+
+        $layout = $this->decodeAnchorLayout($this->systemConfig->get(self::CONFIG_ANCHOR_LAYOUT, null));
+        if ($layout !== []) {
+            return $layout;
+        }
+
+        return $this->decodeAnchorLayout($this->systemConfig->get(self::CONFIG_ANCHOR_LAYOUT_LEGACY, null));
+    }
+
+    /**
+     * @return array{displayMode?: mixed, anchorLayout?: mixed, enabledFieldNames?: mixed}
+     */
+    private function decodeLayoutSnapshot(mixed $raw): array
+    {
+        if (\is_string($raw) && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
+
+            return \is_array($decoded) ? $decoded : [];
+        }
+
+        return \is_array($raw) ? $raw : [];
     }
 
     /**

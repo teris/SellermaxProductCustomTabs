@@ -100,6 +100,23 @@ final class ProductCustomTabsStruct extends Struct
         return $this->anchorLayout;
     }
 
+    public function isAnchorLayoutKeyAssigned(?string $layoutKey): bool
+    {
+        if ($layoutKey === null || $layoutKey === '') {
+            return false;
+        }
+
+        foreach ($this->anchorLayout as $row) {
+            foreach ($row['columns'] ?? [] as $columnKey) {
+                if ($columnKey === $layoutKey) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /**
      * @return list<Tab>
      *

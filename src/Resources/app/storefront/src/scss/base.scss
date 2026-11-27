@@ -228,6 +228,31 @@
   $sellermax-anchor-line: #d9dee5;
   $sellermax-anchor-muted: #66717d;
 
+  // Eigenständige Shopware-6-Ankeransicht. Sie verwendet absichtlich weder
+  // .product-detail-tabs-content noch .tab-content/.tab-pane, weil Shopware
+  // diese Container auf Mobilgeräten für das Offcanvas-Verhalten ausblendet.
+  .sellermax-pcf-anchor-view {
+      display: block;
+      width: 100%;
+      overflow: visible;
+  }
+
+  .sellermax-pcf-anchor-view .cms-element-alignment,
+  .sellermax-pcf-anchor-shell,
+  .sellermax-pcf-anchor-main,
+  .sellermax-pcf-anchor-content {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow: visible;
+      visibility: visible;
+  }
+
+  .sellermax-pcf-anchor-header {
+      display: block;
+      width: 100%;
+  }
+
   .product-detail-tabs.card-tabs:has(.sellermax-pcf-anchor-navigation),
   .cms-element-product-description-reviews .product-detail-tabs.card-tabs:has(.sellermax-pcf-anchor-navigation) {
       overflow: visible;
@@ -242,6 +267,18 @@
           padding-top: 0;
           border-radius: 0;
       }
+  }
+
+  // Rückwärtskompatibilität für bereits überschriebene CMS-Templates:
+  // Shopware blendet diesen Container unter 576px standardmäßig aus.
+  .product-detail-tabs.card-tabs:has(.sellermax-pcf-anchor-navigation) > .product-detail-tabs-content,
+  .cms-element-product-description-reviews .product-detail-tabs.card-tabs:has(.sellermax-pcf-anchor-navigation) > .product-detail-tabs-content,
+  .cms-element-product-description-reviews .card.card-tabs:has(.sellermax-pcf-anchor-navigation) > .product-detail-tabs-content,
+  .sellermax-pcf-anchor-mobile-content {
+      display: block !important;
+      height: auto;
+      overflow: visible;
+      visibility: visible;
   }
 
   .sellermax-pcf-anchor-navigation {
@@ -299,8 +336,15 @@
   .sellermax-pcf-anchor-content {
       .sellermax-pcf-anchor-grid {
           display: grid;
+          width: 100%;
           gap: clamp(1.5rem, 3vw, 3rem);
           border-bottom: 1px solid $sellermax-anchor-line;
+
+          // Konfigurierte Zeilen, deren Inhalte beim aktuellen Produkt leer sind,
+          // dürfen keinen sichtbaren Leerraum erzeugen.
+          &:not(:has(.sellermax-pcf-anchor-section)) {
+              display: none;
+          }
       }
 
       .sellermax-pcf-anchor-grid--1 {
@@ -337,7 +381,43 @@
       }
   }
 
-  @media (max-width: 575.98px) {
+  // Bewusst höhere Spezifität als Theme-/Bootstrap-Regeln: auf Desktop muss
+  // exakt die im Layout-Designer gewählte Spaltenzahl erhalten bleiben.
+  @media (min-width: 768px) {
+      .sellermax-pcf-anchor-content > .sellermax-pcf-anchor-grid.sellermax-pcf-anchor-grid--1 {
+          grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sellermax-pcf-anchor-content > .sellermax-pcf-anchor-grid.sellermax-pcf-anchor-grid--2 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sellermax-pcf-anchor-content > .sellermax-pcf-anchor-grid.sellermax-pcf-anchor-grid--3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+  }
+
+  @media (max-width: 767.98px) {
+      .sellermax-pcf-anchor-mobile-content {
+          display: block !important;
+          width: 100%;
+          height: auto !important;
+          overflow: visible;
+          opacity: 1;
+          visibility: visible !important;
+      }
+
+      .sellermax-pcf-anchor-view,
+      .sellermax-pcf-anchor-shell,
+      .sellermax-pcf-anchor-main,
+      .sellermax-pcf-anchor-content {
+          display: block !important;
+          height: auto !important;
+          min-height: 0;
+          opacity: 1;
+          visibility: visible !important;
+      }
+
       .sellermax-pcf-anchor-navigation .sellermax-pcf-anchor-link {
           padding: 0.75rem 0.625rem;
           font-size: 0.8125rem;
@@ -348,7 +428,8 @@
       }
 
       .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid {
-          grid-template-columns: minmax(0, 1fr);
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) !important;
           gap: 0;
       }
 

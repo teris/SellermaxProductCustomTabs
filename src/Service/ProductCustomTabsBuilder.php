@@ -30,9 +30,11 @@ final class ProductCustomTabsBuilder
 
     private const CONFIG_DISPLAY_MODE = 'SellermaxProductCustomTabs.config.displayMode';
 
-    private const CONFIG_ANCHOR_LAYOUT = 'SellermaxProductCustomTabs.config.anchorLayoutJson';
+    private const CONFIG_ANCHOR_LAYOUT = 'SellermaxProductCustomTabs.config.anchorLayout';
 
-    private const CONFIG_ANCHOR_MODE_ENABLED = 'SellermaxProductCustomTabs.config.anchorModeEnabled';
+    private const CONFIG_ANCHOR_LAYOUT_LEGACY = 'SellermaxProductCustomTabs.config.anchorLayoutJson';
+
+    private const CONFIG_LAYOUT_SNAPSHOT = 'SellermaxProductCustomTabs.config.layoutSnapshotJson';
 
     private const TWIG_MEASUREMENTS_TAB = '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/measurements-tab.html.twig';
 
@@ -40,6 +42,7 @@ final class ProductCustomTabsBuilder
 
     public function __construct(
         private readonly SystemConfigService $systemConfig,
+        private readonly LayoutConfigService $layoutConfig,
         private readonly EntityRepository $customFieldRepository,
         private readonly CustomFieldLabelResolver $labelResolver,
         private readonly EntityRepository $productRepository,
@@ -53,30 +56,41 @@ final class ProductCustomTabsBuilder
 
     public function enrichProduct(SalesChannelProductEntity $product, SalesChannelContext $context): void
     {
-        if ($product->getExtension(self::EXTENSION_KEY) !== null) {
-            return;
-        }
-
         $salesChannelId = $context->getSalesChannelId();
         // Die eigene Administrationsseite speichert bewusst global. Globale Werte haben daher
         // Vorrang vor eventuell noch vorhandenen Verkaufskanal-Werten aus der Standard-Konfiguration.
         $hideEmpty = (bool) $this->getPluginConfig(self::CONFIG_HIDE_EMPTY, $salesChannelId);
         $tabMeasurements = (bool) $this->getPluginConfig(self::CONFIG_TAB_MEASUREMENTS, $salesChannelId);
         $tabProperties = (bool) $this->getPluginConfig(self::CONFIG_TAB_PROPERTIES, $salesChannelId);
-        $enabledNames = $this->getEnabledFieldNames($salesChannelId);
         $reviewsLayout = $this->normalizeReviewsLayout($this->getPluginConfig(self::CONFIG_REVIEWS_LAYOUT, $salesChannelId));
         $mpOrder = $this->normalizeMeasurementsPropertiesOrder($this->getPluginConfig(self::CONFIG_MEASUREMENTS_PROPERTIES_ORDER, $salesChannelId));
-        $anchorLayout = $this->normalizeAnchorLayout($this->getPluginConfig(self::CONFIG_ANCHOR_LAYOUT, $salesChannelId));
-        $anchorModeEnabled = $this->getPluginConfig(self::CONFIG_ANCHOR_MODE_ENABLED, $salesChannelId);
-        if ($anchorModeEnabled !== null) {
-            $displayMode = (bool) $anchorModeEnabled
-                ? ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS
-                : ProductCustomTabsStruct::DISPLAY_MODE_TABS;
-        } elseif ($anchorLayout !== []) {
-            // Migration von 1.3.0/1.3.1: Ein gespeichertes Raster wurde nur in der Anker-Ansicht angelegt.
+        $layoutSnapshot = $this->layoutConfig->load();
+        if (($layoutSnapshot['version'] ?? null) !== 2) {
+            $layoutSnapshot = $this->decodeLayoutSnapshot($this->getPluginConfig(self::CONFIG_LAYOUT_SNAPSHOT, $salesChannelId));
+        }
+        $hasLayoutSnapshot = \in_array($layoutSnapshot['version'] ?? null, [1, 2], true);
+        $enabledNames = $hasLayoutSnapshot
+            ? $this->normalizeEnabledFieldNames($layoutSnapshot['enabledFieldNames'] ?? [])
+            : $this->getEnabledFieldNames($salesChannelId);
+        $anchorLayout = $hasLayoutSnapshot
+            ? $this->normalizeAnchorLayout($layoutSnapshot['anchorLayout'] ?? [])
+            : [];
+        if (!$hasLayoutSnapshot) {
+            $anchorLayout = $this->normalizeAnchorLayout($this->getPluginConfig(self::CONFIG_ANCHOR_LAYOUT, $salesChannelId));
+        }
+        if (!$hasLayoutSnapshot && $anchorLayout === []) {
+            $anchorLayout = $this->normalizeAnchorLayout($this->getPluginConfig(self::CONFIG_ANCHOR_LAYOUT_LEGACY, $salesChannelId));
+        }
+        $configuredDisplayMode = $this->normalizeDisplayMode(
+            $layoutSnapshot['displayMode'] ?? $this->getPluginConfig(self::CONFIG_DISPLAY_MODE, $salesChannelId)
+        );
+        if ($configuredDisplayMode === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS || $anchorLayout !== []) {
+            // Ein vorhandenes Raster ist die verlässlichste Quelle. Version 1.3.2 konnte parallel
+            // einen veralteten false-Wert in anchorModeEnabled speichern, der das Raster trotz
+            // sichtbarer Anker-Auswahl wieder auf klassische Tabs zurückgesetzt hat.
             $displayMode = ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
         } else {
-            $displayMode = $this->normalizeDisplayMode($this->getPluginConfig(self::CONFIG_DISPLAY_MODE, $salesChannelId));
+            $displayMode = ProductCustomTabsStruct::DISPLAY_MODE_TABS;
         }
 
         if (!$tabMeasurements && !$tabProperties && $enabledNames === []) {
@@ -168,11 +182,13 @@ final class ProductCustomTabsBuilder
      */
     private function normalizeAnchorLayout(mixed $raw): array
     {
-        if (!\is_string($raw) || trim($raw) === '') {
-            return [];
+        $decoded = $raw;
+        if (\is_string($raw)) {
+            if (trim($raw) === '') {
+                return [];
+            }
+            $decoded = json_decode($raw, true);
         }
-
-        $decoded = json_decode($raw, true);
         if (!\is_array($decoded)) {
             return [];
         }
@@ -211,6 +227,39 @@ final class ProductCustomTabsBuilder
         }
 
         return ProductCustomTabsStruct::DISPLAY_MODE_TABS;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function normalizeEnabledFieldNames(mixed $raw): array
+    {
+        if (!\is_array($raw)) {
+            return [];
+        }
+
+        $names = [];
+        foreach ($raw as $name) {
+            if (\is_string($name) && trim($name) !== '') {
+                $names[] = trim($name);
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * @return array{displayMode?: mixed, anchorLayout?: mixed, enabledFieldNames?: mixed}
+     */
+    private function decodeLayoutSnapshot(mixed $raw): array
+    {
+        if (\is_string($raw) && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
+
+            return \is_array($decoded) ? $decoded : [];
+        }
+
+        return \is_array($raw) ? $raw : [];
     }
 
     private function getPluginConfig(string $key, ?string $salesChannelId): mixed
@@ -294,6 +343,14 @@ final class ProductCustomTabsBuilder
      */
     public function getEnabledFieldNames(?string $salesChannelId): array
     {
+        $snapshot = $this->layoutConfig->load();
+        if (($snapshot['version'] ?? null) !== 2) {
+            $snapshot = $this->decodeLayoutSnapshot($this->getPluginConfig(self::CONFIG_LAYOUT_SNAPSHOT, $salesChannelId));
+        }
+        if (\in_array($snapshot['version'] ?? null, [1, 2], true)) {
+            return $this->normalizeEnabledFieldNames($snapshot['enabledFieldNames'] ?? []);
+        }
+
         $raw = $this->getPluginConfig(self::CONFIG_ENABLED_JSON, $salesChannelId);
         if (!\is_string($raw) || $raw === '') {
             return [];

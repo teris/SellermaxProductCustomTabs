@@ -4,12 +4,17 @@
            xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
 
     <services>
+        <service id="SellermaxProductCustomTabs\Service\LayoutConfigService">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+        </service>
+
         <service id="SellermaxProductCustomTabs\Service\CustomFieldLabelResolver">
             <argument type="service" id="language.repository"/>
         </service>
 
         <service id="SellermaxProductCustomTabs\Service\ProductCustomTabsBuilder">
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="SellermaxProductCustomTabs\Service\LayoutConfigService"/>
             <argument type="service" id="custom_field.repository"/>
             <argument type="service" id="SellermaxProductCustomTabs\Service\CustomFieldLabelResolver"/>
             <argument type="service" id="product.repository"/>
@@ -24,6 +29,7 @@
             <argument type="service" id="custom_field.repository"/>
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
             <argument type="service" id="SellermaxProductCustomTabs\Service\ProductCustomTabsBuilder"/>
+            <argument type="service" id="SellermaxProductCustomTabs\Service\LayoutConfigService"/>
             <call method="setContainer">
                 <argument type="service" id="service_container"/>
             </call>

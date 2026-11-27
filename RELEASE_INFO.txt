@@ -2,15 +2,15 @@ Release-Information (Shopware Plugin Builder)
 =============================================
 Paket: sellermax/product-custom-tabs
 Ordner: SellermaxProductCustomTabs
-Version: 1.3.2
+Version: 2.0.2
 
 Beschreibung (composer):
 Zusätzliche Produktinformationen aus Produkt-Zusatzfeldern; wahlweise als Tabs oder Anker-Navigation.
 
 --- CHANGELOG (Auszug) ---
-## [1.3.2] - 2026-11-27
+## [2.0.2] - 2026-11-27
 ### Behoben
-- Shopware-6.7-kompatible Storefront-Asset-Struktur
-- Eindeutige Aktivierung der Anker-Ansicht ohne Verkaufskanal-Kollision
+- Fehlende `layoutKey`-Werte verursachen keinen Storefront-Abbruch mehr
+- Bestehende und unvollständige Layoutdaten werden fehlertolerant verarbeitet
 
 Nach Deployment: plugin:update, Cache leeren, Admin Hard-Reload (Strg+F5).
