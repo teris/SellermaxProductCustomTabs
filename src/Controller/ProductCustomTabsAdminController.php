@@ -30,6 +30,12 @@ class ProductCustomTabsAdminController extends AbstractController
 
     private const CONFIG_MP_ORDER = 'SellermaxProductCustomTabs.config.measurementsPropertiesOrder';
 
+    private const CONFIG_DISPLAY_MODE = 'SellermaxProductCustomTabs.config.displayMode';
+
+    private const CONFIG_ANCHOR_LAYOUT = 'SellermaxProductCustomTabs.config.anchorLayoutJson';
+
+    private const CONFIG_ANCHOR_MODE_ENABLED = 'SellermaxProductCustomTabs.config.anchorModeEnabled';
+
     public function __construct(
         private readonly EntityRepository $customFieldRepository,
         private readonly SystemConfigService $systemConfig,
@@ -74,6 +80,8 @@ class ProductCustomTabsAdminController extends AbstractController
             'tabPropertiesEnabled' => (bool) $this->systemConfig->get(self::CONFIG_TAB_PROPERTIES, null),
             'reviewsLayout' => $this->normalizeReviewsLayout($this->systemConfig->get(self::CONFIG_REVIEWS_LAYOUT, null)),
             'measurementsPropertiesOrder' => $this->normalizeMpOrder($this->systemConfig->get(self::CONFIG_MP_ORDER, null)),
+            'displayMode' => $this->resolveDisplayMode(),
+            'anchorLayout' => $this->decodeAnchorLayout($this->systemConfig->get(self::CONFIG_ANCHOR_LAYOUT, null)),
         ], Response::HTTP_OK);
     }
 
@@ -129,6 +137,25 @@ class ProductCustomTabsAdminController extends AbstractController
             $this->systemConfig->set(self::CONFIG_MP_ORDER, $this->normalizeMpOrder($payload['measurementsPropertiesOrder']), null);
         }
 
+        if (\array_key_exists('displayMode', $payload)) {
+            $displayMode = $this->normalizeDisplayMode($payload['displayMode']);
+            $this->systemConfig->set(self::CONFIG_DISPLAY_MODE, $displayMode, null);
+            $this->systemConfig->set(
+                self::CONFIG_ANCHOR_MODE_ENABLED,
+                $displayMode === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS,
+                null
+            );
+        }
+
+        if (\array_key_exists('anchorLayout', $payload)) {
+            $allowedLayoutKeys = ['description', 'reviews', 'system:measurements', 'system:properties'];
+            foreach ($clean as $name) {
+                $allowedLayoutKeys[] = 'custom:' . $name;
+            }
+            $anchorLayout = $this->sanitizeAnchorLayout($payload['anchorLayout'], $allowedLayoutKeys);
+            $this->systemConfig->set(self::CONFIG_ANCHOR_LAYOUT, json_encode($anchorLayout, JSON_THROW_ON_ERROR), null);
+        }
+
         return new JsonResponse(['success' => true, 'enabledFieldNames' => $clean], Response::HTTP_OK);
     }
 
@@ -173,5 +200,78 @@ class ProductCustomTabsAdminController extends AbstractController
         }
 
         return ProductCustomTabsStruct::MEASUREMENTS_PROPERTIES_ORDER_MEASUREMENTS_FIRST;
+    }
+
+    private function normalizeDisplayMode(mixed $raw): string
+    {
+        if ($raw === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS) {
+            return ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
+        }
+
+        return ProductCustomTabsStruct::DISPLAY_MODE_TABS;
+    }
+
+    private function resolveDisplayMode(): string
+    {
+        $explicit = $this->systemConfig->get(self::CONFIG_ANCHOR_MODE_ENABLED, null);
+        if ($explicit !== null) {
+            return (bool) $explicit
+                ? ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS
+                : ProductCustomTabsStruct::DISPLAY_MODE_TABS;
+        }
+
+        $layout = $this->decodeAnchorLayout($this->systemConfig->get(self::CONFIG_ANCHOR_LAYOUT, null));
+        if ($layout !== []) {
+            return ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
+        }
+
+        return $this->normalizeDisplayMode($this->systemConfig->get(self::CONFIG_DISPLAY_MODE, null));
+    }
+
+    /**
+     * @return list<array{columns: list<string|null>}>
+     */
+    private function decodeAnchorLayout(mixed $raw): array
+    {
+        if (!\is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+        $decoded = json_decode($raw, true);
+
+        return \is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * @param list<string> $allowedKeys
+     *
+     * @return list<array{columns: list<string|null>}>
+     */
+    private function sanitizeAnchorLayout(mixed $raw, array $allowedKeys): array
+    {
+        if (!\is_array($raw)) {
+            return [];
+        }
+
+        $rows = [];
+        $used = [];
+        foreach (array_slice($raw, 0, 20) as $row) {
+            if (!\is_array($row) || !isset($row['columns']) || !\is_array($row['columns'])) {
+                continue;
+            }
+            $columns = [];
+            foreach (array_slice($row['columns'], 0, 3) as $key) {
+                if (!\is_string($key) || !\in_array($key, $allowedKeys, true) || isset($used[$key])) {
+                    $columns[] = null;
+                    continue;
+                }
+                $columns[] = $key;
+                $used[$key] = true;
+            }
+            if ($columns !== []) {
+                $rows[] = ['columns' => $columns];
+            }
+        }
+
+        return $rows;
     }
 }

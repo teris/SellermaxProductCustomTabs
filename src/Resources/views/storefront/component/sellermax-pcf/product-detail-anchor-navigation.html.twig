@@ -1,0 +1,45 @@
+{% set anchorItems = [] %}
+{% set descriptionItem = { layoutKey: 'description', tabContentId: descriptionTabContent, titleSnippet: 'detail.tabsDescription' } %}
+{% set reviewItem = { layoutKey: 'reviews', tabContentId: reviewTabContent, titleSnippet: 'detail.tabsReview' } %}
+
+{% if revFirst %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+{% set anchorItems = anchorItems|merge([descriptionItem]) %}
+{% if below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+{% for tab in tAfterDesc %}{% set anchorItems = anchorItems|merge([tab]) %}{% endfor %}
+{% if not revFirst and not revAfterCf and not below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+{% for tab in tAfterRev %}{% set anchorItems = anchorItems|merge([tab]) %}{% endfor %}
+{% if revAfterCf and not below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+
+{% set itemByKey = {} %}
+{% for item in anchorItems %}
+    {% set itemByKey = itemByKey|merge({ (item.layoutKey): item }) %}
+{% endfor %}
+{% set anchorLayout = smTabs ? smTabs.getAnchorLayout() : [] %}
+{% set linkedKeys = [] %}
+
+<nav class="sellermax-pcf-anchor-navigation" data-sellermax-anchor-navigation="true" aria-label="{{ 'sellermax-product-custom-tabs.anchorNavigation.label'|trans|striptags }}">
+    <ul class="sellermax-pcf-anchor-list">
+        {% for row in anchorLayout %}
+            {% for key in row.columns %}
+                {% if key and itemByKey[key] is defined and key not in linkedKeys %}
+                    {% set item = itemByKey[key] %}
+                    {% set linkedKeys = linkedKeys|merge([key]) %}
+                    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-link.html.twig' with {
+                        targetId: item.tabContentId,
+                        titleSnippet: item.titleSnippet ?? null,
+                        title: item.title ?? '',
+                    } %}
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+        {% for item in anchorItems %}
+            {% if item.layoutKey not in linkedKeys %}
+                {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-link.html.twig' with {
+                    targetId: item.tabContentId,
+                    titleSnippet: item.titleSnippet ?? null,
+                    title: item.title ?? '',
+                } %}
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>

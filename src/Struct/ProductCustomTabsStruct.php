@@ -9,6 +9,7 @@ use Shopware\Core\Framework\Struct\Struct;
  *     tabId: string,
  *     tabHref: string,
  *     tabContentId: string,
+ *     layoutKey: string,
  *     kind: 'html'|'twig',
  *     content?: string,
  *     template?: string,
@@ -18,6 +19,10 @@ use Shopware\Core\Framework\Struct\Struct;
  */
 final class ProductCustomTabsStruct extends Struct
 {
+    public const DISPLAY_MODE_TABS = 'tabs';
+
+    public const DISPLAY_MODE_ANCHORS = 'anchors';
+
     public const REVIEWS_LAYOUT_DEFAULT = 'default';
 
     public const REVIEWS_LAYOUT_REVIEWS_FIRST = 'reviews_first';
@@ -33,6 +38,7 @@ final class ProductCustomTabsStruct extends Struct
     /**
      * @param list<Tab> $tabsAfterDescription
      * @param list<Tab> $tabsAfterReview
+     * @param list<array{columns: list<string|null>}> $anchorLayout
      */
     public function __construct(
         protected array $tabsAfterDescription = [],
@@ -40,6 +46,8 @@ final class ProductCustomTabsStruct extends Struct
         protected bool $hideInlineProperties = false,
         protected string $reviewsLayout = self::REVIEWS_LAYOUT_DEFAULT,
         protected string $measurementsPropertiesOrder = self::MEASUREMENTS_PROPERTIES_ORDER_MEASUREMENTS_FIRST,
+        protected string $displayMode = self::DISPLAY_MODE_TABS,
+        protected array $anchorLayout = [],
     ) {
     }
 
@@ -77,6 +85,19 @@ final class ProductCustomTabsStruct extends Struct
     public function getMeasurementsPropertiesOrder(): string
     {
         return $this->measurementsPropertiesOrder;
+    }
+
+    public function getDisplayMode(): string
+    {
+        return $this->displayMode;
+    }
+
+    /**
+     * @return list<array{columns: list<string|null>}>
+     */
+    public function getAnchorLayout(): array
+    {
+        return $this->anchorLayout;
     }
 
     /**

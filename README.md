@@ -9,7 +9,7 @@ Zusätzliche Produkt-Detail-Tabs aus Produkt-Zusatzfeldern sowie Steuerung von M
 
 ## Was macht dieses Plugin?
 
-Das Plugin ergänzt die Produktdetailseite um Tabs aus konfigurierten Produkt-Zusatzfeldern. Optional können Produktmaße und Eigenschaften als eigene Tabs dargestellt werden. Die Reihenfolge von Beschreibung und Bewertungen ist einstellbar (inkl. Bewertungen unter dem Beschreibungstext).
+Das Plugin ergänzt die Produktdetailseite um Inhalte aus konfigurierten Produkt-Zusatzfeldern. Wahlweise werden sie als klassische Tabs oder – wie in `sellermax/produkt-cr2032.html` – über eine Anker-Navigation mit allen Inhalten untereinander dargestellt. Optional können Produktmaße und Eigenschaften ergänzt werden. Die Reihenfolge von Beschreibung und Bewertungen ist einstellbar.
 
 ## Abhängigkeiten
 
@@ -35,6 +35,8 @@ bin/console theme:compile
 Unter **Einstellungen → Erweiterungen → Sellermax Produkt-Tabs (Zusatzfelder)**:
 
 - Leere Tabs ausblenden
+- Darstellung als klassische Tabs oder Anker-Navigation mit allen Inhalten
+- Drag-and-drop-Layout mit frei kombinierbaren Zeilen aus 1–3 Spalten für die Anker-Ansicht
 - Produktmaße / Eigenschaften als eigene Tabs
 - Reihenfolge Maße ↔ Eigenschaften
 - Layout Beschreibung / Bewertungen

@@ -4,6 +4,9 @@
             "measurements": "Dimensions",
             "properties": "Properties"
         },
+        "anchorNavigation": {
+            "label": "Product information"
+        },
         "measurements": {
             "weight": "Weight",
             "length": "Length",

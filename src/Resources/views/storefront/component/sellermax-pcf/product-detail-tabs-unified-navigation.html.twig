@@ -23,9 +23,10 @@
 {% set tAfterDesc = smTabs ? smTabs.getTabsAfterDescription() : [] %}
 {% set tAfterRev = smTabs ? smTabs.getTabsAfterReview() : [] %}
 
-<ul class="nav nav-tabs product-detail-tab-navigation-list"
-    id="product-detail-tabs"
-    role="tablist">
+{% if smTabs and smTabs.getDisplayMode() == 'anchors' %}
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-navigation.html.twig' %}
+{% else %}
+<ul class="nav nav-tabs product-detail-tab-navigation-list" id="product-detail-tabs" role="tablist">
     {% if revFirst %}
         {% if showReview and not below %}
             {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/review-nav-item.html.twig' %}
@@ -49,3 +50,4 @@
         {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/include/custom-field-tabs-nav.html.twig' %}
     {% endif %}
 </ul>
+{% endif %}

@@ -28,6 +28,12 @@ final class ProductCustomTabsBuilder
 
     private const CONFIG_MEASUREMENTS_PROPERTIES_ORDER = 'SellermaxProductCustomTabs.config.measurementsPropertiesOrder';
 
+    private const CONFIG_DISPLAY_MODE = 'SellermaxProductCustomTabs.config.displayMode';
+
+    private const CONFIG_ANCHOR_LAYOUT = 'SellermaxProductCustomTabs.config.anchorLayoutJson';
+
+    private const CONFIG_ANCHOR_MODE_ENABLED = 'SellermaxProductCustomTabs.config.anchorModeEnabled';
+
     private const TWIG_MEASUREMENTS_TAB = '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/measurements-tab.html.twig';
 
     private const TWIG_PROPERTIES_TAB = '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/properties-tab.html.twig';
@@ -52,15 +58,29 @@ final class ProductCustomTabsBuilder
         }
 
         $salesChannelId = $context->getSalesChannelId();
-        $hideEmpty = (bool) $this->systemConfig->get(self::CONFIG_HIDE_EMPTY, $salesChannelId);
-        $tabMeasurements = (bool) $this->systemConfig->get(self::CONFIG_TAB_MEASUREMENTS, $salesChannelId);
-        $tabProperties = (bool) $this->systemConfig->get(self::CONFIG_TAB_PROPERTIES, $salesChannelId);
+        // Die eigene Administrationsseite speichert bewusst global. Globale Werte haben daher
+        // Vorrang vor eventuell noch vorhandenen Verkaufskanal-Werten aus der Standard-Konfiguration.
+        $hideEmpty = (bool) $this->getPluginConfig(self::CONFIG_HIDE_EMPTY, $salesChannelId);
+        $tabMeasurements = (bool) $this->getPluginConfig(self::CONFIG_TAB_MEASUREMENTS, $salesChannelId);
+        $tabProperties = (bool) $this->getPluginConfig(self::CONFIG_TAB_PROPERTIES, $salesChannelId);
         $enabledNames = $this->getEnabledFieldNames($salesChannelId);
-        $reviewsLayout = $this->normalizeReviewsLayout($this->systemConfig->get(self::CONFIG_REVIEWS_LAYOUT, $salesChannelId));
-        $mpOrder = $this->normalizeMeasurementsPropertiesOrder($this->systemConfig->get(self::CONFIG_MEASUREMENTS_PROPERTIES_ORDER, $salesChannelId));
+        $reviewsLayout = $this->normalizeReviewsLayout($this->getPluginConfig(self::CONFIG_REVIEWS_LAYOUT, $salesChannelId));
+        $mpOrder = $this->normalizeMeasurementsPropertiesOrder($this->getPluginConfig(self::CONFIG_MEASUREMENTS_PROPERTIES_ORDER, $salesChannelId));
+        $anchorLayout = $this->normalizeAnchorLayout($this->getPluginConfig(self::CONFIG_ANCHOR_LAYOUT, $salesChannelId));
+        $anchorModeEnabled = $this->getPluginConfig(self::CONFIG_ANCHOR_MODE_ENABLED, $salesChannelId);
+        if ($anchorModeEnabled !== null) {
+            $displayMode = (bool) $anchorModeEnabled
+                ? ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS
+                : ProductCustomTabsStruct::DISPLAY_MODE_TABS;
+        } elseif ($anchorLayout !== []) {
+            // Migration von 1.3.0/1.3.1: Ein gespeichertes Raster wurde nur in der Anker-Ansicht angelegt.
+            $displayMode = ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
+        } else {
+            $displayMode = $this->normalizeDisplayMode($this->getPluginConfig(self::CONFIG_DISPLAY_MODE, $salesChannelId));
+        }
 
         if (!$tabMeasurements && !$tabProperties && $enabledNames === []) {
-            $product->addExtension(self::EXTENSION_KEY, new ProductCustomTabsStruct([], [], false, $reviewsLayout, $mpOrder));
+            $product->addExtension(self::EXTENSION_KEY, new ProductCustomTabsStruct([], [], false, $reviewsLayout, $mpOrder, $displayMode, $anchorLayout));
 
             return;
         }
@@ -74,6 +94,7 @@ final class ProductCustomTabsBuilder
             $measurementsTab = $this->createTwigTab(
                 'sellermax-measurements',
                 $productId,
+                'system:measurements',
                 'sellermax-product-custom-tabs.tabs.measurements',
                 self::TWIG_MEASUREMENTS_TAB
             );
@@ -84,6 +105,7 @@ final class ProductCustomTabsBuilder
             $propertiesTab = $this->createTwigTab(
                 'sellermax-properties',
                 $productId,
+                'system:properties',
                 'sellermax-product-custom-tabs.tabs.properties',
                 self::TWIG_PROPERTIES_TAB
             );
@@ -128,6 +150,7 @@ final class ProductCustomTabsBuilder
                 $tabsAfterReview[] = [
                     'kind' => 'html',
                     'name' => $name,
+                    'layoutKey' => 'custom:' . $name,
                     'tabId' => $safeId,
                     'tabHref' => '#' . $safeId . '-pane',
                     'tabContentId' => $safeId . '-pane',
@@ -137,7 +160,67 @@ final class ProductCustomTabsBuilder
             }
         }
 
-        $product->addExtension(self::EXTENSION_KEY, new ProductCustomTabsStruct($tabsAfterDescription, $tabsAfterReview, $hideInlineProperties, $reviewsLayout, $mpOrder));
+        $product->addExtension(self::EXTENSION_KEY, new ProductCustomTabsStruct($tabsAfterDescription, $tabsAfterReview, $hideInlineProperties, $reviewsLayout, $mpOrder, $displayMode, $anchorLayout));
+    }
+
+    /**
+     * @return list<array{columns: list<string|null>}>
+     */
+    private function normalizeAnchorLayout(mixed $raw): array
+    {
+        if (!\is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+        if (!\is_array($decoded)) {
+            return [];
+        }
+
+        $rows = [];
+        $used = [];
+        foreach (array_slice($decoded, 0, 20) as $row) {
+            if (!\is_array($row) || !isset($row['columns']) || !\is_array($row['columns'])) {
+                continue;
+            }
+            $columns = [];
+            foreach (array_slice($row['columns'], 0, 3) as $key) {
+                if ($key === null || $key === '') {
+                    $columns[] = null;
+                    continue;
+                }
+                if (!\is_string($key) || isset($used[$key])) {
+                    $columns[] = null;
+                    continue;
+                }
+                $columns[] = $key;
+                $used[$key] = true;
+            }
+            if ($columns !== []) {
+                $rows[] = ['columns' => $columns];
+            }
+        }
+
+        return $rows;
+    }
+
+    private function normalizeDisplayMode(mixed $raw): string
+    {
+        if ($raw === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS) {
+            return ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
+        }
+
+        return ProductCustomTabsStruct::DISPLAY_MODE_TABS;
+    }
+
+    private function getPluginConfig(string $key, ?string $salesChannelId): mixed
+    {
+        $global = $this->systemConfig->get($key, null);
+        if ($global !== null || $salesChannelId === null) {
+            return $global;
+        }
+
+        return $this->systemConfig->get($key, $salesChannelId);
     }
 
     private function normalizeReviewsLayout(mixed $raw): string
@@ -164,12 +247,13 @@ final class ProductCustomTabsBuilder
         return ProductCustomTabsStruct::MEASUREMENTS_PROPERTIES_ORDER_MEASUREMENTS_FIRST;
     }
 
-    private function createTwigTab(string $prefix, string $productId, string $titleSnippet, string $template): array
+    private function createTwigTab(string $prefix, string $productId, string $layoutKey, string $titleSnippet, string $template): array
     {
         $base = $prefix . '-' . $productId;
 
         return [
             'kind' => 'twig',
+            'layoutKey' => $layoutKey,
             'tabId' => $base,
             'tabHref' => '#' . $base . '-pane',
             'tabContentId' => $base . '-pane',
@@ -210,7 +294,7 @@ final class ProductCustomTabsBuilder
      */
     public function getEnabledFieldNames(?string $salesChannelId): array
     {
-        $raw = $this->systemConfig->get(self::CONFIG_ENABLED_JSON, $salesChannelId);
+        $raw = $this->getPluginConfig(self::CONFIG_ENABLED_JSON, $salesChannelId);
         if (!\is_string($raw) || $raw === '') {
             return [];
         }

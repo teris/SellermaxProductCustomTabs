@@ -23,6 +23,9 @@
 {% set tAfterDesc = smTabs ? smTabs.getTabsAfterDescription() : [] %}
 {% set tAfterRev = smTabs ? smTabs.getTabsAfterReview() : [] %}
 
+{% if smTabs and smTabs.getDisplayMode() == 'anchors' %}
+    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-content.html.twig' %}
+{% else %}
 <div class="tab-content">
     {% if revFirst %}
         {% if showReview and not below %}
@@ -55,3 +58,4 @@
         {% endfor %}
     {% endif %}
 </div>
+{% endif %}

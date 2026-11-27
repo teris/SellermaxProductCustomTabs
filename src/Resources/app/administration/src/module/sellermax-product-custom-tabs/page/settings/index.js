@@ -1,4 +1,5 @@
 import template from './settings.html.twig';
+import './settings.scss';
 
 Shopware.Component.register('sellermax-product-custom-tabs-settings', {
     template,
@@ -14,6 +15,9 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
             hideEmptyTabs: true,
             tabMeasurementsEnabled: false,
             tabPropertiesEnabled: false,
+            displayMode: 'tabs',
+            anchorLayout: [],
+            draggedLayoutKey: null,
             reviewsLayout: 'default',
             measurementsPropertiesOrder: 'measurements_first',
         };
@@ -30,6 +34,39 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
             const s = new Set(this.enabledNames);
 
             return s;
+        },
+
+        displayModeOptions() {
+            return [
+                { value: 'tabs', label: this.$tc('sellermax-product-custom-tabs.settings.displayModeTabs') },
+                { value: 'anchors', label: this.$tc('sellermax-product-custom-tabs.settings.displayModeAnchors') },
+            ];
+        },
+
+        layoutItems() {
+            const items = [
+                { key: 'description', label: this.$tc('sellermax-product-custom-tabs.settings.layoutDescription') },
+                { key: 'reviews', label: this.$tc('sellermax-product-custom-tabs.settings.layoutReviews') },
+            ];
+            if (this.tabMeasurementsEnabled) {
+                items.push({ key: 'system:measurements', label: this.$tc('sellermax-product-custom-tabs.settings.layoutMeasurements') });
+            }
+            if (this.tabPropertiesEnabled) {
+                items.push({ key: 'system:properties', label: this.$tc('sellermax-product-custom-tabs.settings.layoutProperties') });
+            }
+            this.enabledNames.forEach((name) => {
+                items.push({ key: `custom:${name}`, label: this.labelForFieldName(name) });
+            });
+
+            return items;
+        },
+
+        assignedLayoutKeys() {
+            return new Set(this.anchorLayout.flatMap((row) => row.columns).filter(Boolean));
+        },
+
+        unassignedLayoutItems() {
+            return this.layoutItems.filter((item) => !this.assignedLayoutKeys.has(item.key));
         },
 
         reviewsLayoutOptions() {
@@ -82,10 +119,12 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
                 this.hideEmptyTabs = !!d.hideEmptyTabs;
                 this.tabMeasurementsEnabled = !!d.tabMeasurementsEnabled;
                 this.tabPropertiesEnabled = !!d.tabPropertiesEnabled;
+                this.displayMode = typeof d.displayMode === 'string' ? d.displayMode : 'tabs';
+                this.anchorLayout = this.normalizeAnchorLayout(d.anchorLayout);
                 this.reviewsLayout = typeof d.reviewsLayout === 'string' ? d.reviewsLayout : 'default';
                 this.measurementsPropertiesOrder =
                     typeof d.measurementsPropertiesOrder === 'string' ? d.measurementsPropertiesOrder : 'measurements_first';
-            } catch (e) {
+            } catch {
                 this.createNotificationError({
                     message: this.$tc('sellermax-product-custom-tabs.settings.loadError'),
                 });
@@ -102,6 +141,64 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
             const f = this.fields.find((x) => x.name === name);
 
             return f ? f.label : name;
+        },
+
+        normalizeAnchorLayout(layout) {
+            if (!Array.isArray(layout)) {
+                return [];
+            }
+
+            return layout
+                .slice(0, 20)
+                .filter((row) => row && Array.isArray(row.columns) && row.columns.length > 0)
+                .map((row) => ({ columns: row.columns.slice(0, 3).map((key) => (typeof key === 'string' ? key : null)) }));
+        },
+
+        layoutItemLabel(key) {
+            const item = this.layoutItems.find((candidate) => candidate.key === key);
+
+            return item ? item.label : key;
+        },
+
+        addLayoutRow(columnCount) {
+            this.anchorLayout.push({ columns: Array(columnCount).fill(null) });
+        },
+
+        removeLayoutRow(index) {
+            this.anchorLayout.splice(index, 1);
+        },
+
+        moveLayoutRow(index, direction) {
+            const target = index + direction;
+            if (target < 0 || target >= this.anchorLayout.length) {
+                return;
+            }
+            const next = [...this.anchorLayout];
+            [next[index], next[target]] = [next[target], next[index]];
+            this.anchorLayout = next;
+        },
+
+        startLayoutDrag(key, event) {
+            this.draggedLayoutKey = key;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', key);
+        },
+
+        dropLayoutItem(rowIndex, columnIndex, event) {
+            const key = this.draggedLayoutKey || event.dataTransfer.getData('text/plain');
+            if (!key || !this.layoutItems.some((item) => item.key === key)) {
+                return;
+            }
+
+            this.anchorLayout.forEach((row) => {
+                row.columns = row.columns.map((value) => (value === key ? null : value));
+            });
+            this.anchorLayout[rowIndex].columns.splice(columnIndex, 1, key);
+            this.draggedLayoutKey = null;
+        },
+
+        clearLayoutCell(rowIndex, columnIndex) {
+            this.anchorLayout[rowIndex].columns.splice(columnIndex, 1, null);
         },
 
         moveEnabledUp(index) {
@@ -140,6 +237,8 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
                     hideEmptyTabs: this.hideEmptyTabs,
                     tabMeasurementsEnabled: this.tabMeasurementsEnabled,
                     tabPropertiesEnabled: this.tabPropertiesEnabled,
+                    displayMode: this.displayMode,
+                    anchorLayout: this.anchorLayout,
                     reviewsLayout: this.reviewsLayout,
                     measurementsPropertiesOrder: this.measurementsPropertiesOrder,
                 });

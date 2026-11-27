@@ -1,0 +1,9 @@
+<li class="sellermax-pcf-anchor-item">
+    <a class="sellermax-pcf-anchor-link" href="#{{ targetId }}">
+        {% if titleSnippet is defined and titleSnippet %}
+            {{ titleSnippet|trans|sw_sanitize }}
+        {% else %}
+            {{ title|sw_sanitize }}
+        {% endif %}
+    </a>
+</li>

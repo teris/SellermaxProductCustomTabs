@@ -1,0 +1,14 @@
+<section class="sellermax-pcf-anchor-section" id="{{ tab.tabContentId }}" aria-labelledby="{{ tab.tabContentId }}-title">
+    <h2 class="sellermax-pcf-anchor-title" id="{{ tab.tabContentId }}-title">
+        {% if tab.titleSnippet is defined %}
+            {{ tab.titleSnippet|trans|sw_sanitize }}
+        {% else %}
+            {{ tab.title|sw_sanitize }}
+        {% endif %}
+    </h2>
+    {% if tab.kind == 'twig' %}
+        {% sw_include tab.template with { product: smProduct } %}
+    {% else %}
+        <div class="product-detail-description-text cms-content">{{ tab.content|sw_sanitize }}</div>
+    {% endif %}
+</section>

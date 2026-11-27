@@ -1,0 +1,62 @@
+{% set anchorItems = [] %}
+{% set descriptionItem = {
+    layoutKey: 'description',
+    sectionKind: 'description',
+    tabContentId: descriptionTabContent,
+    titleSnippet: 'detail.tabsDescription',
+} %}
+{% set reviewItem = {
+    layoutKey: 'reviews',
+    sectionKind: 'review',
+    tabContentId: reviewTabContent,
+    titleSnippet: 'detail.tabsReview',
+} %}
+
+{% if revFirst %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+{% set anchorItems = anchorItems|merge([descriptionItem]) %}
+{% if below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+{% for tab in tAfterDesc %}{% set anchorItems = anchorItems|merge([tab|merge({ sectionKind: 'tab' })]) %}{% endfor %}
+{% if not revFirst and not revAfterCf and not below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+{% for tab in tAfterRev %}{% set anchorItems = anchorItems|merge([tab|merge({ sectionKind: 'tab' })]) %}{% endfor %}
+{% if revAfterCf and not below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
+
+{% set itemByKey = {} %}
+{% for item in anchorItems %}
+    {% set itemByKey = itemByKey|merge({ (item.layoutKey): item }) %}
+{% endfor %}
+{% set anchorLayout = smTabs ? smTabs.getAnchorLayout() : [] %}
+{% set placedKeys = [] %}
+
+<div class="sellermax-pcf-anchor-content">
+    {% for row in anchorLayout %}
+        {% set rowHasContent = false %}
+        {% for key in row.columns %}
+            {% if key and itemByKey[key] is defined and key not in placedKeys %}
+                {% set rowHasContent = true %}
+            {% endif %}
+        {% endfor %}
+        {% if rowHasContent %}
+            <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--{{ row.columns|length }}">
+                {% for key in row.columns %}
+                    <div class="sellermax-pcf-anchor-grid-cell">
+                        {% if key and itemByKey[key] is defined and key not in placedKeys %}
+                            {% set item = itemByKey[key] %}
+                            {% set placedKeys = placedKeys|merge([key]) %}
+                            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-item-section.html.twig' %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {% for item in anchorItems %}
+        {% if item.layoutKey not in placedKeys %}
+            <div class="sellermax-pcf-anchor-grid sellermax-pcf-anchor-grid--1 sellermax-pcf-anchor-grid-unassigned">
+                <div class="sellermax-pcf-anchor-grid-cell">
+                    {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-item-section.html.twig' %}
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>

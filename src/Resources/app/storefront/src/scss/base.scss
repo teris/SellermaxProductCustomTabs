@@ -2,9 +2,7 @@
     .col-xl-3 {
       flex: 0 0 auto;
       width: 25%;
-      border-left: 1px solid;
-      border-left-color: currentcolor;
-      border-color: #fd6c05;
+      border-left: 1px solid #fd6c05;
     }
   }
   
@@ -19,7 +17,6 @@
   }
   
   .marked_overview {
-    border-color: var(--bs-heading-color);
     -webkit-border-radius: 5px 5px 5px 5px;
     -moz-border-radius: 5px 5px 5px 5px;
     border-radius: 5px 5px 5px 5px;
@@ -224,4 +221,138 @@
   .product-detail-tabs.card-tabs .tab-content:has(.sellermax-product-downloads-tab) > .sellermax-product-downloads-under-description,
   .cms-element-product-description-reviews .product-detail-tabs.card-tabs .tab-content:has(.sellermax-product-downloads-tab) > .sellermax-product-downloads-under-description {
       display: none !important;
+  }
+
+  /* Alternative Produktdarstellung wie in produkt-cr2032.html:
+   * Ankerleiste und alle Inhalte direkt untereinander. */
+  $sellermax-anchor-line: #d9dee5;
+  $sellermax-anchor-muted: #66717d;
+
+  .product-detail-tabs.card-tabs:has(.sellermax-pcf-anchor-navigation),
+  .cms-element-product-description-reviews .product-detail-tabs.card-tabs:has(.sellermax-pcf-anchor-navigation) {
+      overflow: visible;
+      border-radius: 0;
+
+      > .card-header.product-detail-tab-navigation,
+      > .cms-card-header.card-header.product-detail-tab-navigation {
+          display: contents;
+      }
+
+      > .card-body {
+          padding-top: 0;
+          border-radius: 0;
+      }
+  }
+
+  .sellermax-pcf-anchor-navigation {
+      position: sticky;
+      top: var(--sellermax-pcf-anchor-offset, 0);
+      z-index: 30;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid $sellermax-anchor-line;
+      border-bottom: 1px solid $sellermax-anchor-line;
+
+      .sellermax-pcf-anchor-list {
+          display: flex;
+          gap: 0.25rem;
+          align-items: stretch;
+          margin: 0;
+          padding: 0;
+          overflow-x: auto;
+          list-style: none;
+          scrollbar-width: thin;
+          -webkit-overflow-scrolling: touch;
+      }
+
+      .sellermax-pcf-anchor-item {
+          flex: 0 0 auto;
+          margin: 0;
+      }
+
+      .sellermax-pcf-anchor-link {
+          display: block;
+          padding: 0.875rem;
+          color: $sellermax-anchor-muted;
+          font-size: 0.875rem;
+          font-weight: 700;
+          line-height: 1.25;
+          text-decoration: none;
+          white-space: nowrap;
+          border-bottom: 3px solid transparent;
+          transition: color 0.2s ease, border-color 0.2s ease;
+
+          &:hover,
+          &:focus-visible,
+          &.is-active {
+              color: var(--bs-heading-color, #242629);
+              border-bottom-color: $sellermax-tab-accent;
+          }
+
+          &:focus-visible {
+              outline: 2px solid $sellermax-tab-accent;
+              outline-offset: -3px;
+          }
+      }
+  }
+
+  .sellermax-pcf-anchor-content {
+      .sellermax-pcf-anchor-grid {
+          display: grid;
+          gap: clamp(1.5rem, 3vw, 3rem);
+          border-bottom: 1px solid $sellermax-anchor-line;
+      }
+
+      .sellermax-pcf-anchor-grid--1 {
+          grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sellermax-pcf-anchor-grid--2 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sellermax-pcf-anchor-grid--3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .sellermax-pcf-anchor-grid-cell {
+          min-width: 0;
+      }
+
+      .sellermax-pcf-anchor-section {
+          height: 100%;
+          padding: 3rem 0;
+          scroll-margin-top: calc(var(--sellermax-pcf-anchor-offset, 0px) + 4.5rem);
+      }
+
+      .sellermax-pcf-anchor-title {
+          margin: 0 0 1.125rem;
+          font-size: clamp(1.35rem, 2vw, 1.625rem);
+          font-weight: 800;
+      }
+
+      .product-detail-description,
+      .product-detail-description-text {
+          margin-bottom: 0;
+      }
+  }
+
+  @media (max-width: 575.98px) {
+      .sellermax-pcf-anchor-navigation .sellermax-pcf-anchor-link {
+          padding: 0.75rem 0.625rem;
+          font-size: 0.8125rem;
+      }
+
+      .sellermax-pcf-anchor-content .sellermax-pcf-anchor-section {
+          padding: 2rem 0;
+      }
+
+      .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+      }
+
+      .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid-cell:not(:last-child) {
+          border-bottom: 1px solid $sellermax-anchor-line;
+      }
   }

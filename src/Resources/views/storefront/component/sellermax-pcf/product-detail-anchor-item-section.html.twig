@@ -1,0 +1,27 @@
+{% if item.sectionKind == 'description' %}
+    <section class="sellermax-pcf-anchor-section sellermax-pcf-anchor-description" id="{{ item.tabContentId }}">
+        {% sw_include '@Storefront/storefront/component/product/description.html.twig' with { product: product } %}
+    </section>
+{% elseif item.sectionKind == 'review' %}
+    <section class="sellermax-pcf-anchor-section sellermax-pcf-anchor-review" id="{{ item.tabContentId }}">
+        {% sw_include '@Storefront/storefront/component/review/review.html.twig' with {
+            reviews: reviewsData,
+            product: product,
+        } %}
+    </section>
+{% else %}
+    <section class="sellermax-pcf-anchor-section" id="{{ item.tabContentId }}" aria-labelledby="{{ item.tabContentId }}-title">
+        <h2 class="sellermax-pcf-anchor-title" id="{{ item.tabContentId }}-title">
+            {% if item.titleSnippet is defined %}
+                {{ item.titleSnippet|trans|sw_sanitize }}
+            {% else %}
+                {{ item.title|sw_sanitize }}
+            {% endif %}
+        </h2>
+        {% if item.kind == 'twig' %}
+            {% sw_include item.template with { product: smProduct } %}
+        {% else %}
+            <div class="product-detail-description-text cms-content">{{ item.content|sw_sanitize }}</div>
+        {% endif %}
+    </section>
+{% endif %}

@@ -6,6 +6,27 @@
         <title>Produkt-Tabs (Zusatzfelder)</title>
         <title lang="de-DE">Produkt-Tabs (Zusatzfelder)</title>
 
+        <input-field type="single-select">
+            <name>displayMode</name>
+            <label>Darstellung der Produktinformationen</label>
+            <label lang="de-DE">Darstellung der Produktinformationen</label>
+            <helpText>Choose classic tabs or a sticky anchor navigation with all content visible on one page.</helpText>
+            <helpText lang="de-DE">Wählen Sie klassische Tabs oder eine Anker-Navigation, bei der alle Inhalte untereinander sichtbar sind.</helpText>
+            <options>
+                <option>
+                    <id>tabs</id>
+                    <name>Classic tabs</name>
+                    <name lang="de-DE">Klassische Tabs</name>
+                </option>
+                <option>
+                    <id>anchors</id>
+                    <name>Anchor navigation — show all content</name>
+                    <name lang="de-DE">Anker-Navigation — alle Inhalte anzeigen</name>
+                </option>
+            </options>
+            <defaultValue>tabs</defaultValue>
+        </input-field>
+
         <input-field type="bool">
             <name>hideEmptyTabs</name>
             <label>Tabs ohne Inhalt ausblenden</label>
