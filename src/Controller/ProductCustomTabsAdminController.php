@@ -39,6 +39,8 @@ class ProductCustomTabsAdminController extends AbstractController
 
     private const CONFIG_LAYOUT_SNAPSHOT = 'SellermaxProductCustomTabs.config.layoutSnapshotJson';
 
+    private const CONFIG_DOCUMENT_DOWNLOAD_JSON = 'SellermaxProductCustomTabs.config.documentDownloadFieldNamesJson';
+
     public function __construct(
         private readonly EntityRepository $customFieldRepository,
         private readonly SystemConfigService $systemConfig,
@@ -79,6 +81,7 @@ class ProductCustomTabsAdminController extends AbstractController
         return new JsonResponse([
             'fields' => $fields,
             'enabledFieldNames' => $enabled,
+            'documentDownloadFieldNames' => $this->tabsBuilder->getDocumentDownloadFieldNames(null),
             'hideEmptyTabs' => (bool) $this->systemConfig->get(self::CONFIG_HIDE_EMPTY, null),
             'tabMeasurementsEnabled' => (bool) $this->systemConfig->get(self::CONFIG_TAB_MEASUREMENTS, null),
             'tabPropertiesEnabled' => (bool) $this->systemConfig->get(self::CONFIG_TAB_PROPERTIES, null),
@@ -120,6 +123,21 @@ class ProductCustomTabsAdminController extends AbstractController
         }
 
         $this->systemConfig->set(self::CONFIG_ENABLED_JSON, json_encode($clean, JSON_THROW_ON_ERROR), null);
+
+        $documentDownloadNames = [];
+        $requestedDocumentDownloadNames = $payload['documentDownloadFieldNames'] ?? [];
+        if (\is_array($requestedDocumentDownloadNames)) {
+            foreach ($requestedDocumentDownloadNames as $name) {
+                if (\is_string($name) && \in_array($name, $clean, true) && !\in_array($name, $documentDownloadNames, true)) {
+                    $documentDownloadNames[] = $name;
+                }
+            }
+        }
+        $this->systemConfig->set(
+            self::CONFIG_DOCUMENT_DOWNLOAD_JSON,
+            json_encode($documentDownloadNames, JSON_THROW_ON_ERROR),
+            null
+        );
 
         if (\array_key_exists('hideEmptyTabs', $payload)) {
             $this->systemConfig->set(self::CONFIG_HIDE_EMPTY, filter_var($payload['hideEmptyTabs'], FILTER_VALIDATE_BOOLEAN), null);
@@ -164,10 +182,11 @@ class ProductCustomTabsAdminController extends AbstractController
 
         $effectiveAnchorLayout = $anchorLayout ?? $this->loadAnchorLayout();
         $layoutSnapshot = [
-            'version' => 2,
+            'version' => 3,
             'displayMode' => $displayMode,
             'anchorLayout' => $effectiveAnchorLayout,
             'enabledFieldNames' => $clean,
+            'documentDownloadFieldNames' => $documentDownloadNames,
         ];
         $this->systemConfig->set(
             self::CONFIG_LAYOUT_SNAPSHOT,
@@ -179,6 +198,7 @@ class ProductCustomTabsAdminController extends AbstractController
         return new JsonResponse([
             'success' => true,
             'enabledFieldNames' => $clean,
+            'documentDownloadFieldNames' => $documentDownloadNames,
             'displayMode' => $displayMode,
             'anchorLayout' => $effectiveAnchorLayout,
             'savedLayoutRows' => \count($effectiveAnchorLayout),
@@ -275,10 +295,10 @@ class ProductCustomTabsAdminController extends AbstractController
     private function loadAnchorLayout(): array
     {
         $snapshot = $this->layoutConfig->load();
-        if (($snapshot['version'] ?? null) !== 2) {
+        if (!\in_array($snapshot['version'] ?? null, [2, 3], true)) {
             $snapshot = $this->decodeLayoutSnapshot($this->systemConfig->get(self::CONFIG_LAYOUT_SNAPSHOT, null));
         }
-        if (\in_array($snapshot['version'] ?? null, [1, 2], true)) {
+        if (\in_array($snapshot['version'] ?? null, [1, 2, 3], true)) {
             return $this->decodeAnchorLayout($snapshot['anchorLayout'] ?? []);
         }
 
@@ -291,7 +311,7 @@ class ProductCustomTabsAdminController extends AbstractController
     }
 
     /**
-     * @return array{displayMode?: mixed, anchorLayout?: mixed, enabledFieldNames?: mixed}
+     * @return array{displayMode?: mixed, anchorLayout?: mixed, enabledFieldNames?: mixed, documentDownloadFieldNames?: mixed}
      */
     private function decodeLayoutSnapshot(mixed $raw): array
     {

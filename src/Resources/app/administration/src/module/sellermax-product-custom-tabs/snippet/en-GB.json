@@ -55,6 +55,8 @@
             "moveDown": "Move down",
             "cardFields": "Product custom fields (product field sets only)",
             "fieldsHint": "Enable the fields that should appear as extra tabs. Set their order in the “Tab order” section.",
+            "documentDownload": "Document download",
+            "documentDownloadHint": "Displays links from this field as graphical document buttons. PDF links automatically receive a PDF badge.",
             "noFields": "No matching custom fields. Create a custom field set linked to the “product” entity."
         }
     }

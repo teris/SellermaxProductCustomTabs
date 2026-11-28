@@ -3,7 +3,7 @@
     "description": "Zusätzliche Produkt-Detail-Tabs aus Produkt-Zusatzfeldern; Aktivierung global in der Administration.",
     "type": "shopware-platform-plugin",
     "license": "proprietary",
-    "version": "2.0.2",
+    "version": "2.1.0",
     "authors": [
         {
             "name": "Teris Cooper",

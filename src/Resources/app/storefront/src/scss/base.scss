@@ -437,3 +437,118 @@
           border-bottom: 1px solid $sellermax-anchor-line;
       }
   }
+
+  // Die Shopware-Beschreibung enthält für das native mobile Tab-Offcanvas einen
+  // Schließen-Header. In der Ankeransicht gibt es kein Offcanvas; der Header darf
+  // deshalb unabhängig von der Template-Reihenfolge nicht erscheinen.
+  .sellermax-pcf-anchor-content .offcanvas-header,
+  .sellermax-pcf-anchor-view .offcanvas-header {
+      display: none !important;
+  }
+
+  // Grafische Dokumentkarten für entsprechend konfigurierte Zusatzfelder sowie
+  // für den bereits vorhandenen Sellermax-Downloadsblock.
+  .sellermax-pcf-document-download,
+  .sellermax-pcf-anchor-content .sellermax-product-downloads-tab {
+      ul,
+      ol {
+          margin: 0;
+          padding: 0;
+          list-style: none;
+      }
+
+      li {
+          margin: 0 0 0.875rem;
+          padding: 0;
+          list-style: none;
+      }
+
+      a[href] {
+          position: relative;
+          display: grid;
+          grid-template-columns: 4rem minmax(0, 1fr);
+          gap: 1.25rem;
+          align-items: center;
+          width: 100%;
+          min-height: 6.25rem;
+          padding: 1.25rem 1.5rem;
+          color: #20242a;
+          font-size: 1.125rem;
+          font-weight: 800;
+          line-height: 1.35;
+          text-decoration: none !important;
+          background: #fff;
+          border: 1px solid #e2ded8;
+          border-radius: 1.25rem;
+          box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04);
+          transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      }
+
+      a[href]::before {
+          content: "DOC";
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 4rem;
+          height: 3.75rem;
+          color: #fff;
+          font-size: 0.875rem;
+          font-weight: 900;
+          letter-spacing: 0.04em;
+          background: #3f4c58;
+          border-radius: 0.75rem;
+      }
+
+      a[href$='.pdf' i]::before,
+      a[href*='.pdf?' i]::before,
+      a[href*='.pdf#' i]::before {
+          content: "PDF";
+          background: #c8271d;
+      }
+
+      a[href]:hover,
+      a[href]:focus-visible {
+          color: #20242a;
+          border-color: #fd6c05;
+          box-shadow: 0 8px 24px rgba(31, 41, 55, 0.12);
+          transform: translateY(-1px);
+      }
+
+      a[href]:focus-visible {
+          outline: 2px solid #fd6c05;
+          outline-offset: 3px;
+      }
+  }
+
+  .sellermax-pcf-anchor-content .sellermax-product-downloads-tab {
+      .sellermax-product-downloads__category-title {
+          display: none;
+      }
+
+      .sellermax-product-downloads__category,
+      .sellermax-product-downloads__list {
+          margin: 0;
+          padding: 0;
+      }
+  }
+
+  @media (max-width: 575.98px) {
+      .sellermax-pcf-document-download,
+      .sellermax-pcf-anchor-content .sellermax-product-downloads-tab {
+          a[href] {
+              grid-template-columns: 3.25rem minmax(0, 1fr);
+              gap: 0.875rem;
+              min-height: 5rem;
+              padding: 1rem;
+              font-size: 1rem;
+              border-radius: 1rem;
+          }
+
+          a[href]::before {
+              width: 3.25rem;
+              height: 3.25rem;
+              font-size: 0.75rem;
+              border-radius: 0.625rem;
+          }
+      }
+  }

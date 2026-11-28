@@ -11,6 +11,7 @@ use Shopware\Core\Framework\Struct\Struct;
  *     tabContentId: string,
  *     layoutKey: string,
  *     kind: 'html'|'twig',
+ *     presentation?: 'default'|'document_download',
  *     content?: string,
  *     template?: string,
  *     title?: string,

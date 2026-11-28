@@ -21,7 +21,7 @@
         {% if item.kind == 'twig' %}
             {% sw_include item.template with { product: smProduct } %}
         {% else %}
-            <div class="product-detail-description-text cms-content">{{ item.content|sw_sanitize }}</div>
+            {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/custom-field-content.html.twig' with { contentItem: item } %}
         {% endif %}
     </section>
 {% endif %}

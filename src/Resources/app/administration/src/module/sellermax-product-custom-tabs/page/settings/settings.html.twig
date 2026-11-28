@@ -178,11 +178,21 @@
                     {{ $tc('sellermax-product-custom-tabs.settings.noFields') }}
                 </p>
                 <div v-for="field in fields" :key="field.name" class="sellermax-pcf-row">
-                    <sw-switch-field
-                        :label="field.label"
-                        :value="isActive(field.name)"
-                        @update:value="onToggle(field.name, $event)"
-                    />
+                    <div class="sellermax-pcf-field-controls">
+                        <sw-switch-field
+                            :label="field.label"
+                            :value="isActive(field.name)"
+                            @update:value="onToggle(field.name, $event)"
+                        />
+                        <sw-switch-field
+                            v-if="isActive(field.name)"
+                            class="sellermax-pcf-document-toggle"
+                            :label="$tc('sellermax-product-custom-tabs.settings.documentDownload')"
+                            :help-text="$tc('sellermax-product-custom-tabs.settings.documentDownloadHint')"
+                            :value="isDocumentDownload(field.name)"
+                            @update:value="onDocumentDownloadToggle(field.name, $event)"
+                        />
+                    </div>
                     <span class="sellermax-pcf-tech">{{ field.name }}</span>
                 </div>
             </sw-card>

@@ -55,6 +55,8 @@
             "moveDown": "Nach unten",
             "cardFields": "Produkt-Zusatzfelder (nur Feldsets für „product“)",
             "fieldsHint": "Aktivieren Sie die Felder, die als zusätzliche Tabs erscheinen sollen. Die Reihenfolge legen Sie im Bereich „Reihenfolge der Tabs“ fest.",
+            "documentDownload": "Dokumentendownload",
+            "documentDownloadHint": "Stellt Links aus diesem Feld als grafische Dokument-Buttons dar. PDF-Links erhalten automatisch ein PDF-Kennzeichen.",
             "noFields": "Keine passenden Zusatzfelder gefunden. Legen Sie ein Zusatzfeld-Feldset an und verknüpfen Sie es mit der Entität „product“."
         }
     }

@@ -1,5 +1,7 @@
 .sellermax-product-custom-tabs-settings {
     .sellermax-pcf-row { margin-bottom: 12px; }
+    .sellermax-pcf-field-controls { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr); gap: 16px; align-items: start; }
+    .sellermax-pcf-document-toggle { padding: 10px 12px; background: #f0f7ff; border: 1px solid #8ac7f7; border-radius: 4px; }
     .sellermax-pcf-tech { display: block; margin: -8px 0 0; color: #52667a; font-size: 12px; }
     .sellermax-pcf-order-list { margin: 0; padding: 0; list-style: none; }
     .sellermax-pcf-order-item { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #d1d9e0; }
@@ -22,4 +24,8 @@
     .sellermax-layout-add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid #d1d9e0; }
     .sellermax-layout-add-row > span { margin-right: 8px; font-weight: 600; }
     .sellermax-layout-empty-text { color: #758190; }
+
+    @media (max-width: 900px) {
+        .sellermax-pcf-field-controls { grid-template-columns: 1fr; gap: 0; }
+    }
 }

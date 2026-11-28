@@ -12,6 +12,7 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
             isSaving: false,
             fields: [],
             enabledNames: [],
+            documentDownloadNames: [],
             hideEmptyTabs: true,
             tabMeasurementsEnabled: false,
             tabPropertiesEnabled: false,
@@ -116,6 +117,9 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
                 const d = res.data;
                 this.fields = Array.isArray(d.fields) ? d.fields : [];
                 this.enabledNames = Array.isArray(d.enabledFieldNames) ? [...d.enabledFieldNames] : [];
+                this.documentDownloadNames = Array.isArray(d.documentDownloadFieldNames)
+                    ? d.documentDownloadFieldNames.filter((name) => this.enabledNames.includes(name))
+                    : [];
                 this.hideEmptyTabs = !!d.hideEmptyTabs;
                 this.tabMeasurementsEnabled = !!d.tabMeasurementsEnabled;
                 this.tabPropertiesEnabled = !!d.tabPropertiesEnabled;
@@ -135,6 +139,10 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
 
         isActive(name) {
             return this.enabledSet.has(name);
+        },
+
+        isDocumentDownload(name) {
+            return this.documentDownloadNames.includes(name);
         },
 
         labelForFieldName(name) {
@@ -226,6 +234,18 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
                 }
             } else {
                 this.enabledNames = this.enabledNames.filter((n) => n !== name);
+                this.documentDownloadNames = this.documentDownloadNames.filter((n) => n !== name);
+            }
+        },
+
+        onDocumentDownloadToggle(name, value) {
+            if (!this.enabledNames.includes(name)) {
+                return;
+            }
+            if (value && !this.documentDownloadNames.includes(name)) {
+                this.documentDownloadNames.push(name);
+            } else if (!value) {
+                this.documentDownloadNames = this.documentDownloadNames.filter((n) => n !== name);
             }
         },
 
@@ -237,6 +257,7 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
                 );
                 const res = await this.postAction('config', {
                     enabledFieldNames: this.enabledNames,
+                    documentDownloadFieldNames: this.documentDownloadNames,
                     hideEmptyTabs: this.hideEmptyTabs,
                     tabMeasurementsEnabled: this.tabMeasurementsEnabled,
                     tabPropertiesEnabled: this.tabPropertiesEnabled,

@@ -5,6 +5,6 @@
     {% if tab.kind == 'twig' %}
         {% sw_include tab.template with { product: smProduct } %}
     {% else %}
-        <div class="product-detail-description-text cms-content">{{ tab.content|sw_sanitize }}</div>
+        {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/custom-field-content.html.twig' with { contentItem: tab } %}
     {% endif %}
 </div>

@@ -36,6 +36,8 @@ final class ProductCustomTabsBuilder
 
     private const CONFIG_LAYOUT_SNAPSHOT = 'SellermaxProductCustomTabs.config.layoutSnapshotJson';
 
+    private const CONFIG_DOCUMENT_DOWNLOAD_JSON = 'SellermaxProductCustomTabs.config.documentDownloadFieldNamesJson';
+
     private const TWIG_MEASUREMENTS_TAB = '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/measurements-tab.html.twig';
 
     private const TWIG_PROPERTIES_TAB = '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/properties-tab.html.twig';
@@ -65,13 +67,17 @@ final class ProductCustomTabsBuilder
         $reviewsLayout = $this->normalizeReviewsLayout($this->getPluginConfig(self::CONFIG_REVIEWS_LAYOUT, $salesChannelId));
         $mpOrder = $this->normalizeMeasurementsPropertiesOrder($this->getPluginConfig(self::CONFIG_MEASUREMENTS_PROPERTIES_ORDER, $salesChannelId));
         $layoutSnapshot = $this->layoutConfig->load();
-        if (($layoutSnapshot['version'] ?? null) !== 2) {
+        if (!\in_array($layoutSnapshot['version'] ?? null, [2, 3], true)) {
             $layoutSnapshot = $this->decodeLayoutSnapshot($this->getPluginConfig(self::CONFIG_LAYOUT_SNAPSHOT, $salesChannelId));
         }
-        $hasLayoutSnapshot = \in_array($layoutSnapshot['version'] ?? null, [1, 2], true);
+        $hasLayoutSnapshot = \in_array($layoutSnapshot['version'] ?? null, [1, 2, 3], true);
         $enabledNames = $hasLayoutSnapshot
             ? $this->normalizeEnabledFieldNames($layoutSnapshot['enabledFieldNames'] ?? [])
             : $this->getEnabledFieldNames($salesChannelId);
+        $documentDownloadNames = ($layoutSnapshot['version'] ?? null) === 3
+            ? $this->normalizeEnabledFieldNames($layoutSnapshot['documentDownloadFieldNames'] ?? [])
+            : $this->getDocumentDownloadFieldNames($salesChannelId);
+        $documentDownloadSet = array_fill_keys($documentDownloadNames, true);
         $anchorLayout = $hasLayoutSnapshot
             ? $this->normalizeAnchorLayout($layoutSnapshot['anchorLayout'] ?? [])
             : [];
@@ -170,6 +176,7 @@ final class ProductCustomTabsBuilder
                     'tabContentId' => $safeId . '-pane',
                     'title' => $labelMap[$name] ?? $name,
                     'content' => $rendered,
+                    'presentation' => isset($documentDownloadSet[$name]) ? 'document_download' : 'default',
                 ];
             }
         }
@@ -249,7 +256,7 @@ final class ProductCustomTabsBuilder
     }
 
     /**
-     * @return array{displayMode?: mixed, anchorLayout?: mixed, enabledFieldNames?: mixed}
+     * @return array{displayMode?: mixed, anchorLayout?: mixed, enabledFieldNames?: mixed, documentDownloadFieldNames?: mixed}
      */
     private function decodeLayoutSnapshot(mixed $raw): array
     {
@@ -344,10 +351,10 @@ final class ProductCustomTabsBuilder
     public function getEnabledFieldNames(?string $salesChannelId): array
     {
         $snapshot = $this->layoutConfig->load();
-        if (($snapshot['version'] ?? null) !== 2) {
+        if (!\in_array($snapshot['version'] ?? null, [2, 3], true)) {
             $snapshot = $this->decodeLayoutSnapshot($this->getPluginConfig(self::CONFIG_LAYOUT_SNAPSHOT, $salesChannelId));
         }
-        if (\in_array($snapshot['version'] ?? null, [1, 2], true)) {
+        if (\in_array($snapshot['version'] ?? null, [1, 2, 3], true)) {
             return $this->normalizeEnabledFieldNames($snapshot['enabledFieldNames'] ?? []);
         }
 
@@ -368,6 +375,29 @@ final class ProductCustomTabsBuilder
         }
 
         return $out;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getDocumentDownloadFieldNames(?string $salesChannelId): array
+    {
+        $snapshot = $this->layoutConfig->load();
+        if (!\in_array($snapshot['version'] ?? null, [2, 3], true)) {
+            $snapshot = $this->decodeLayoutSnapshot($this->getPluginConfig(self::CONFIG_LAYOUT_SNAPSHOT, $salesChannelId));
+        }
+        if (($snapshot['version'] ?? null) === 3) {
+            return $this->normalizeEnabledFieldNames($snapshot['documentDownloadFieldNames'] ?? []);
+        }
+
+        $raw = $this->getPluginConfig(self::CONFIG_DOCUMENT_DOWNLOAD_JSON, $salesChannelId);
+        if (!\is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+
+        return $this->normalizeEnabledFieldNames($decoded);
     }
 
     /**

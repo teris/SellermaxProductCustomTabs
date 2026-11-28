@@ -2,15 +2,17 @@ Release-Information (Shopware Plugin Builder)
 =============================================
 Paket: sellermax/product-custom-tabs
 Ordner: SellermaxProductCustomTabs
-Version: 2.0.2
+Version: 2.1.0
 
 Beschreibung (composer):
 Zusätzliche Produktinformationen aus Produkt-Zusatzfeldern; wahlweise als Tabs oder Anker-Navigation.
 
 --- CHANGELOG (Auszug) ---
-## [2.0.2] - 2026-11-27
+## [2.1.0] - 2026-11-28
+### Hinzugefügt
+- Zusatzfelder können als grafische Dokumentendownloads dargestellt werden
+- PDF- und allgemeine Dokumentlinks erhalten responsive Download-Karten
 ### Behoben
-- Fehlende `layoutKey`-Werte verursachen keinen Storefront-Abbruch mehr
-- Bestehende und unvollständige Layoutdaten werden fehlertolerant verarbeitet
+- „Menü schließen“ wird in der mobilen Anker-/Rasteransicht entfernt
 
 Nach Deployment: plugin:update, Cache leeren, Admin Hard-Reload (Strg+F5).

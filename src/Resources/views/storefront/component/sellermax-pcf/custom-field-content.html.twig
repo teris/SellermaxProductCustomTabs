@@ -1,0 +1,6 @@
+{% set item = contentItem ?? tab %}
+{% set documentDownload = item.presentation|default('default') == 'document_download' %}
+
+<div class="product-detail-description-text cms-content{% if documentDownload %} sellermax-pcf-document-download{% endif %}">
+    {{ item.content|default('')|sw_sanitize }}
+</div>

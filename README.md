@@ -41,6 +41,7 @@ Unter **Einstellungen → Erweiterungen → Sellermax Produkt-Tabs (Zusatzfelder
 - Reihenfolge Maße ↔ Eigenschaften
 - Layout Beschreibung / Bewertungen
 - Welche Zusatzfelder als Tabs erscheinen (Admin-Erweiterungs-UI)
+- Pro Zusatzfeld optional „Dokumentendownload“ für grafische DOC-/PDF-Karten
 
 ## Copyright
 

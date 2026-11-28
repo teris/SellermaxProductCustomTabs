@@ -4,6 +4,16 @@ Alle wesentlichen Änderungen an diesem Plugin werden in dieser Datei dokumentie
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.1.0] - 2026-11-28
+
+### Hinzugefügt
+- Pro aktiviertem Produkt-Zusatzfeld kann die Darstellung „Dokumentendownload“ eingeschaltet werden.
+- Dokumentlinks erscheinen als responsive Karten mit DOC- beziehungsweise PDF-Kennzeichen, Hover- und Tastaturfokus.
+- Der vorhandene Sellermax-Downloadsblock erhält in der Ankeransicht automatisch dieselbe Kartendarstellung.
+
+### Behoben
+- Shopwares mobiler Offcanvas-Button „Menü schließen“ wird ausschließlich innerhalb der Anker-/Rasteransicht ausgeblendet.
+
 ## [2.0.2] - 2026-11-27
 
 ### Behoben
