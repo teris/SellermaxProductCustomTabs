@@ -20,6 +20,7 @@
 {% for tab in tAfterRev %}{% set anchorItems = anchorItems|merge([tab|merge({ sectionKind: 'tab' })]) %}{% endfor %}
 {% if revAfterCf and not below and showReview %}{% set anchorItems = anchorItems|merge([reviewItem]) %}{% endif %}
 
+{% set anchorItems = anchorTabs.normalizeAnchorItems(anchorItems) %}
 {% set itemByKey = {} %}
 {% for item in anchorItems %}
     {% set itemLayoutKey = item.layoutKey|default(null) %}
@@ -27,7 +28,7 @@
         {% set itemByKey = itemByKey|merge({ (itemLayoutKey): item }) %}
     {% endif %}
 {% endfor %}
-{% set anchorLayout = smTabs ? smTabs.getAnchorLayout() : [] %}
+{% set anchorLayout = anchorTabs.getAnchorLayout() %}
 
 <div class="sellermax-pcf-anchor-content">
     {% if anchorLayout %}
@@ -47,7 +48,7 @@
         {% set unassignedItems = [] %}
         {% for candidate in anchorItems %}
             {% set candidateLayoutKey = candidate.layoutKey|default(null) %}
-            {% if not smTabs.isAnchorLayoutKeyAssigned(candidateLayoutKey) %}
+            {% if not anchorTabs.isAnchorLayoutKeyAssigned(candidateLayoutKey) %}
                 {% set unassignedItems = unassignedItems|merge([candidate]) %}
             {% endif %}
         {% endfor %}

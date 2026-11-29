@@ -101,6 +101,36 @@ final class ProductCustomTabsStruct extends Struct
         return $this->anchorLayout;
     }
 
+    /**
+     * @param list<array<string, mixed>> $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function normalizeAnchorItems(array $items): array
+    {
+        $byKey = [];
+        $downloadsKey = 'custom:sellermax_product_downloads_data';
+        $downloads = null;
+
+        foreach ($items as $item) {
+            $id = $item['tabContentId'] ?? '';
+            if (!\is_string($id) || $id === '') {
+                continue;
+            }
+            if (str_starts_with($id, 'sellermax-product-downloads-tab-')) {
+                $item['layoutKey'] = $downloadsKey;
+                $downloads = $item;
+            }
+            $byKey[($item['layoutKey'] ?? '') ?: $id] = $item;
+        }
+
+        if ($downloads !== null) {
+            $byKey[$downloadsKey] = $downloads;
+        }
+
+        return array_values($byKey);
+    }
+
     public function isAnchorLayoutKeyAssigned(?string $layoutKey): bool
     {
         if ($layoutKey === null || $layoutKey === '') {

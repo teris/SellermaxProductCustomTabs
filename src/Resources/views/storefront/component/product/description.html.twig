@@ -5,7 +5,7 @@
     {# CMS-Element übergibt oft element.data.product — ohne unsere Extension; page.product ist angereichert. #}
     {% set smPcfFromPage = (page is defined and page.product) ? (page.product.extensions.sellermaxProductCustomTabs ?? null) : null %}
     {% set smPcfFromProduct = product.extensions.sellermaxProductCustomTabs ?? null %}
-    {% set smPcf = smPcfFromPage ?? smPcfFromProduct %}
+    {% set smPcf = sellermaxAnchorTabs ?? smPcfFromPage ?? smPcfFromProduct %}
     {% if not smPcf or not smPcf.getHideInlineProperties() %}
         {{ parent() }}
     {% endif %}

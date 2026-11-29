@@ -2,10 +2,12 @@
   "base": "/bundles/sellermaxproductcustomtabs/administration/",
   "entryPoints": {
     "sellermax-product-custom-tabs": {
-      "css": [],
+      "css": [
+        "/bundles/sellermaxproductcustomtabs/administration/assets/sellermax-product-custom-tabs-CD04_GMp.css"
+      ],
       "dynamic": [],
       "js": [
-        "/bundles/sellermaxproductcustomtabs/administration/js/sellermax-product-custom-tabs.js"
+        "/bundles/sellermaxproductcustomtabs/administration/assets/sellermax-product-custom-tabs-ChMdQcPU.js"
       ],
       "legacy": false,
       "preload": []
@@ -14,10 +16,10 @@
   "legacy": false,
   "metadatas": {},
   "version": [
-    "7.0.4",
+    "7.1.0",
     7,
-    0,
-    4
+    1,
+    0
   ],
   "viteServer": null
 }

@@ -5,7 +5,7 @@
     {% set product = element.data.product %}
     {% set smProduct = (page is defined and page.product) ? page.product : product %}
     {% set smTabs = smProduct ? smProduct.extensions.sellermaxProductCustomTabs : null %}
-    {% set anchorsEnabled = smTabs and smTabs.getDisplayMode() == 'anchors' %}
+    {% set anchorsEnabled = smProduct.extensions.sellermaxProductCustomTabsAnchorLayout is defined or (smTabs and smTabs.getDisplayMode() == 'anchors') %}
 
     {% if product and anchorsEnabled %}
         {% set descriptionTabId = 'description-tab-' ~ product.id %}
@@ -22,6 +22,7 @@
                     <div class="sellermax-pcf-anchor-header">
                         {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-tabs-unified-navigation.html.twig' with {
                             smTabs: smTabs,
+                            smProduct: smProduct,
                             ratingSuccessVal: ratingSuccessVal,
                             descriptionTabId: descriptionTabId,
                             descriptionTabContent: descriptionTabContent,
@@ -59,6 +60,7 @@
     {% set ratingSuccessVal = element.data.ratingSuccess ?? ratingSuccess ?? null %}
     {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-tabs-unified-navigation.html.twig' with {
         smTabs: smTabs,
+        smProduct: smProduct,
         ratingSuccessVal: ratingSuccessVal,
         descriptionTabId: descriptionTabId,
         descriptionTabHref: descriptionTabHref,
@@ -73,7 +75,7 @@
 {% block element_product_description_reviews_tabs_content %}
     {% set smProduct = (page is defined and page.product) ? page.product : element.data.product %}
     {% set smTabs = smProduct ? smProduct.extensions.sellermaxProductCustomTabs : null %}
-    {% if smTabs and smTabs.getDisplayMode() == 'anchors' %}
+    {% if smProduct.extensions.sellermaxProductCustomTabsAnchorLayout is defined or (smTabs and smTabs.getDisplayMode() == 'anchors') %}
         <div class="product-detail-tabs-content card-body sellermax-pcf-anchor-mobile-content">
             {{ block('element_product_description_reviews_tabs_content_container') }}
         </div>

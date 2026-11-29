@@ -2,7 +2,7 @@ Release-Information (Shopware Plugin Builder)
 =============================================
 Paket: sellermax/product-custom-tabs
 Ordner: SellermaxProductCustomTabs
-Version: 2.1.0
+Version: 2.1.1
 
 Beschreibung (composer):
 Zusätzliche Produktinformationen aus Produkt-Zusatzfeldern; wahlweise als Tabs oder Anker-Navigation.

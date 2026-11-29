@@ -114,10 +114,11 @@
                 />
                 <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.tabMeasurementsHint') }}</p>
                 <sw-switch-field
+                    v-if="displayMode !== 'anchors'"
                     v-model:value="tabPropertiesEnabled"
                     :label="$tc('sellermax-product-custom-tabs.settings.tabProperties')"
                 />
-                <p class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.tabPropertiesHint') }}</p>
+                <p v-if="displayMode !== 'anchors'" class="sw-field__hint">{{ $tc('sellermax-product-custom-tabs.settings.tabPropertiesHint') }}</p>
                 <sw-single-select
                     :value="measurementsPropertiesOrder"
                     :label="$tc('sellermax-product-custom-tabs.settings.mpOrderLabel')"

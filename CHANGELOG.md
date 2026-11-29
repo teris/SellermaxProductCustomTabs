@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an diesem Plugin werden in dieser Datei dokumentie
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.1.1] - 2026-11-29
+
+- Das gespeicherte Raster bleibt bei Erweiterungen erhalten, die Produkt-Tabs ergänzen.
+- Eigenschaften sind im Raster verschiebbar. Bewertungen berücksichtigen die Shopware-Einstellung.
+
 ## [2.1.0] - 2026-11-28
 
 ### Hinzugefügt

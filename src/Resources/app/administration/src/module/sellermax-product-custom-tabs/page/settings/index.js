@@ -16,6 +16,7 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
             hideEmptyTabs: true,
             tabMeasurementsEnabled: false,
             tabPropertiesEnabled: false,
+            reviewsEnabled: false,
             displayMode: 'tabs',
             anchorLayout: [],
             draggedLayoutKey: null,
@@ -47,12 +48,14 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
         layoutItems() {
             const items = [
                 { key: 'description', label: this.$tc('sellermax-product-custom-tabs.settings.layoutDescription') },
-                { key: 'reviews', label: this.$tc('sellermax-product-custom-tabs.settings.layoutReviews') },
             ];
+            if (this.reviewsEnabled) {
+                items.push({ key: 'reviews', label: this.$tc('sellermax-product-custom-tabs.settings.layoutReviews') });
+            }
             if (this.tabMeasurementsEnabled) {
                 items.push({ key: 'system:measurements', label: this.$tc('sellermax-product-custom-tabs.settings.layoutMeasurements') });
             }
-            if (this.tabPropertiesEnabled) {
+            if (this.displayMode === 'anchors' || this.tabPropertiesEnabled) {
                 items.push({ key: 'system:properties', label: this.$tc('sellermax-product-custom-tabs.settings.layoutProperties') });
             }
             this.enabledNames.forEach((name) => {
@@ -123,6 +126,7 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
                 this.hideEmptyTabs = !!d.hideEmptyTabs;
                 this.tabMeasurementsEnabled = !!d.tabMeasurementsEnabled;
                 this.tabPropertiesEnabled = !!d.tabPropertiesEnabled;
+                this.reviewsEnabled = !!d.reviewsEnabled;
                 this.displayMode = typeof d.displayMode === 'string' ? d.displayMode : 'tabs';
                 this.anchorLayout = this.normalizeAnchorLayout(d.anchorLayout);
                 this.reviewsLayout = typeof d.reviewsLayout === 'string' ? d.reviewsLayout : 'default';
@@ -165,7 +169,7 @@ Shopware.Component.register('sellermax-product-custom-tabs-settings', {
         layoutItemLabel(key) {
             const item = this.layoutItems.find((candidate) => candidate.key === key);
 
-            return item ? item.label : key;
+            return item?.label ?? (key === 'reviews' ? this.$tc('sellermax-product-custom-tabs.settings.layoutReviews') : key);
         },
 
         addLayoutRow(columnCount) {

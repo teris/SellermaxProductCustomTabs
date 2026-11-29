@@ -99,6 +99,8 @@ final class ProductCustomTabsBuilder
             $displayMode = ProductCustomTabsStruct::DISPLAY_MODE_TABS;
         }
 
+        $tabProperties = $tabProperties || $displayMode === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS;
+
         if (!$tabMeasurements && !$tabProperties && $enabledNames === []) {
             $product->addExtension(self::EXTENSION_KEY, new ProductCustomTabsStruct([], [], false, $reviewsLayout, $mpOrder, $displayMode, $anchorLayout));
 
@@ -181,7 +183,12 @@ final class ProductCustomTabsBuilder
             }
         }
 
-        $product->addExtension(self::EXTENSION_KEY, new ProductCustomTabsStruct($tabsAfterDescription, $tabsAfterReview, $hideInlineProperties, $reviewsLayout, $mpOrder, $displayMode, $anchorLayout));
+        $tabs = new ProductCustomTabsStruct($tabsAfterDescription, $tabsAfterReview, $hideInlineProperties, $reviewsLayout, $mpOrder, $displayMode, $anchorLayout);
+        $product->addExtension(self::EXTENSION_KEY, $tabs);
+        if ($displayMode === ProductCustomTabsStruct::DISPLAY_MODE_ANCHORS) {
+            // Integrations may replace the shared tab extension to add their own tabs.
+            $product->addExtension('sellermaxProductCustomTabsAnchorLayout', clone $tabs);
+        }
     }
 
     /**

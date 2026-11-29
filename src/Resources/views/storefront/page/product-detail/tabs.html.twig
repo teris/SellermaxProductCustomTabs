@@ -6,6 +6,7 @@
     {% set ratingSuccessVal = ratingSuccess ?? null %}
     {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-tabs-unified-navigation.html.twig' with {
         smTabs: smTabs,
+        smProduct: smProduct,
         ratingSuccessVal: ratingSuccessVal,
         descriptionTabId: 'description-tab',
         descriptionTabHref: '#description-tab-pane',

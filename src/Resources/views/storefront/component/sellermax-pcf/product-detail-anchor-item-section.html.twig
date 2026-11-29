@@ -1,6 +1,6 @@
 {% if item.sectionKind == 'description' %}
     <section class="sellermax-pcf-anchor-section sellermax-pcf-anchor-description" id="{{ item.tabContentId }}">
-        {% sw_include '@Storefront/storefront/component/product/description.html.twig' with { product: product } %}
+        {% sw_include '@Storefront/storefront/component/product/description.html.twig' with { product: product, sellermaxAnchorTabs: anchorTabs } %}
     </section>
 {% elseif item.sectionKind == 'review' %}
     <section class="sellermax-pcf-anchor-section sellermax-pcf-anchor-review" id="{{ item.tabContentId }}">

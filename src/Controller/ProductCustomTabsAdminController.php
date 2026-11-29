@@ -5,9 +5,11 @@ namespace SellermaxProductCustomTabs\Controller;
 use SellermaxProductCustomTabs\Service\ProductCustomTabsBuilder;
 use SellermaxProductCustomTabs\Service\LayoutConfigService;
 use SellermaxProductCustomTabs\Struct\ProductCustomTabsStruct;
+use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -46,6 +48,7 @@ class ProductCustomTabsAdminController extends AbstractController
         private readonly SystemConfigService $systemConfig,
         private readonly ProductCustomTabsBuilder $tabsBuilder,
         private readonly LayoutConfigService $layoutConfig,
+        private readonly EntityRepository $salesChannelRepository,
     ) {
     }
 
@@ -81,6 +84,7 @@ class ProductCustomTabsAdminController extends AbstractController
         return new JsonResponse([
             'fields' => $fields,
             'enabledFieldNames' => $enabled,
+            'reviewsEnabled' => $this->areStorefrontReviewsEnabled($context),
             'documentDownloadFieldNames' => $this->tabsBuilder->getDocumentDownloadFieldNames(null),
             'hideEmptyTabs' => (bool) $this->systemConfig->get(self::CONFIG_HIDE_EMPTY, null),
             'tabMeasurementsEnabled' => (bool) $this->systemConfig->get(self::CONFIG_TAB_MEASUREMENTS, null),
@@ -203,6 +207,22 @@ class ProductCustomTabsAdminController extends AbstractController
             'anchorLayout' => $effectiveAnchorLayout,
             'savedLayoutRows' => \count($effectiveAnchorLayout),
         ], Response::HTTP_OK);
+    }
+
+    private function areStorefrontReviewsEnabled(Context $context): bool
+    {
+        $criteria = new Criteria();
+        $criteria->addFilter(new EqualsFilter('typeId', Defaults::SALES_CHANNEL_TYPE_STOREFRONT));
+        $criteria->addFilter(new EqualsFilter('active', true));
+        $ids = $this->salesChannelRepository->searchIds($criteria, $context)->getIds();
+
+        foreach ($ids as $id) {
+            if ($this->systemConfig->get('core.listing.showReview', $id)) {
+                return true;
+            }
+        }
+
+        return $ids === [] && (bool) $this->systemConfig->get('core.listing.showReview');
     }
 
     /**

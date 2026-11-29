@@ -427,10 +427,14 @@
           padding: 2rem 0;
       }
 
-      .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid {
+      .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid:has(.sellermax-pcf-anchor-section) {
           display: grid !important;
           grid-template-columns: minmax(0, 1fr) !important;
           gap: 0;
+      }
+
+      .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid-cell:not(:has(.sellermax-pcf-anchor-section)) {
+          display: none;
       }
 
       .sellermax-pcf-anchor-content .sellermax-pcf-anchor-grid-cell:not(:last-child) {

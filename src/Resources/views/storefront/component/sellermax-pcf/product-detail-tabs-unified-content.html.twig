@@ -22,12 +22,18 @@
 
 {% set tAfterDesc = smTabs ? smTabs.getTabsAfterDescription() : [] %}
 {% set tAfterRev = smTabs ? smTabs.getTabsAfterReview() : [] %}
-{% set anchorsEnabled = smTabs and (
+{% set anchorTabs = smProduct.extensions.sellermaxProductCustomTabsAnchorLayout ?? null %}
+{% set anchorsEnabled = anchorTabs or (smTabs and (
     smTabs.getDisplayMode() == 'anchors'
     or config('SellermaxProductCustomTabs.config.displayMode') == 'anchors'
-) %}
+)) %}
 
 {% if anchorsEnabled %}
+    {% if anchorTabs %}
+        {% set tAfterDesc = anchorTabs.getTabsAfterDescription()|merge(tAfterDesc) %}
+        {% set tAfterRev = anchorTabs.getTabsAfterReview()|merge(tAfterRev) %}
+    {% endif %}
+    {% set anchorTabs = anchorTabs ?? smTabs %}
     {% sw_include '@SellermaxProductCustomTabs/storefront/component/sellermax-pcf/product-detail-anchor-content.html.twig' %}
 {% else %}
 <div class="tab-content">
